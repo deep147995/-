@@ -2,6 +2,6 @@
   "name": "nonferrous-logistics-platform",
   "private": true,
   "scripts": {
-    "build": "cd frontend && npm install && npm run build && mv dist ../dist"
+    "build": "cd frontend && npm install && npm run build"
   }
 }
