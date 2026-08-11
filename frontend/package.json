@@ -5,9 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
-    "typecheck": "vue-tsc --noEmit",
-    "preview": "vite preview"
+    "build": "npx vite build",
+    "typecheck": "npx vue-tsc --noEmit",
+    "preview": "npx vite preview"
   },
   "dependencies": {
     "vue": "^3.5.0",
