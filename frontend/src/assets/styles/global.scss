@@ -1,0 +1,179 @@
+/* ================================================================
+   有色金属多式联运智能决策与调度平台 — 全局样式
+   配色: 深蓝色(科技/物流) + 橙黄色(有色金属/高价值)
+   ================================================================ */
+
+// Element Plus 主题变量覆盖
+:root {
+  --el-color-primary: #1a3a5c;
+  --el-color-primary-light-3: #2a5a8c;
+  --el-color-primary-light-5: #3a7abc;
+  --el-color-primary-light-7: #5a9adc;
+  --el-color-primary-light-8: #8abaf0;
+  --el-color-primary-light-9: #bcdaf8;
+  --el-color-primary-dark-2: #0d2a4c;
+
+  --color-bg-dark: #0d1b2a;
+  --color-bg-card: #162539;
+  --color-bg-sidebar: #0a1628;
+  --color-accent: #f0a500;
+  --color-accent-light: #ffc640;
+  --color-text-light: #e0e6ed;
+  --color-text-muted: #8899aa;
+  --color-success: #00c853;
+  --color-warning: #ff9800;
+  --color-danger: #f44336;
+  --color-border: #1e3550;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #app {
+  height: 100%;
+  font-family: 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;
+  background: var(--color-bg-dark);
+  color: var(--color-text-light);
+}
+
+// 滚动条
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-bg-dark);
+}
+::-webkit-scrollbar-thumb {
+  background: #2a4a6a;
+  border-radius: 3px;
+}
+
+// 通用卡片
+.card-panel {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.card-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text-light);
+  margin-bottom: 16px;
+  padding-left: 12px;
+  border-left: 3px solid var(--color-accent);
+}
+
+// 数字高亮
+.number-highlight {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--color-accent);
+  font-family: 'DIN', 'Monaco', monospace;
+}
+
+// KPI卡片
+.kpi-card {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 20px;
+  text-align: center;
+
+  .kpi-value {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+  .kpi-label {
+    font-size: 14px;
+    color: var(--color-text-muted);
+    margin-top: 4px;
+  }
+  .kpi-trend {
+    font-size: 12px;
+    margin-top: 8px;
+    &.up { color: var(--color-success); }
+    &.down { color: var(--color-danger); }
+  }
+}
+
+// Element Plus 组件覆盖
+.el-menu {
+  background: transparent !important;
+  border-right: none !important;
+  .el-menu-item {
+    color: var(--color-text-muted) !important;
+    &:hover, &.is-active {
+      color: var(--color-accent) !important;
+      background: rgba(240, 165, 0, 0.1) !important;
+    }
+  }
+}
+
+.el-button--primary {
+  background: var(--el-color-primary) !important;
+  border-color: var(--el-color-primary) !important;
+  &:hover {
+    background: var(--color-accent) !important;
+    border-color: var(--color-accent) !important;
+  }
+}
+
+.el-card {
+  background: var(--color-bg-card) !important;
+  border-color: var(--color-border) !important;
+  color: var(--color-text-light) !important;
+}
+
+.el-tabs__item {
+  color: var(--color-text-muted) !important;
+  &.is-active {
+    color: var(--color-accent) !important;
+  }
+}
+
+.el-table {
+  background: transparent !important;
+  --el-table-bg-color: var(--color-bg-card);
+  --el-table-tr-bg-color: var(--color-bg-card);
+  --el-table-header-bg-color: rgba(10, 22, 40, 0.6);
+  --el-table-border-color: var(--color-border);
+  --el-table-text-color: var(--color-text-light);
+  --el-table-header-text-color: var(--color-text-muted);
+}
+
+.el-dialog {
+  background: var(--color-bg-card) !important;
+  border: 1px solid var(--color-border) !important;
+}
+
+.el-input__wrapper {
+  background: rgba(10, 22, 40, 0.6) !important;
+  border-color: var(--color-border) !important;
+}
+
+// 动画
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in-up {
+  animation: fadeInUp 0.5s ease-out;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.pulse {
+  animation: pulse 1.5s infinite;
+}
