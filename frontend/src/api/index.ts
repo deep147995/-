@@ -1,5 +1,6 @@
 /** API模块统一导出 */
-export { default as client } from './client'
+import client from './client'
+export { client }
 
 // 订单
 export const orderApi = {

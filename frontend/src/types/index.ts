@@ -51,6 +51,7 @@ export interface GAParams {
 export interface TaskStatus {
   task_id: string; status: string; progress: number
   current_gen: number; total_generations: number; message: string
+  best_fitness?: number
 }
 
 export interface RouteSegment {

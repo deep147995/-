@@ -34,7 +34,7 @@
           <div ref="capacityChart" style="height:180px;"></div>
           <div v-for="(data, mode) in capacityData" :key="mode" style="margin-bottom:8px;">
             <div style="display:flex;justify-content:space-between;font-size:13px;">
-              <span>{{ mode === 'road' ? '🚚公路' : mode === 'rail' ? '🚂铁路' : '🚢水路' }}</span>
+              <span>{{ String(mode) === 'road' ? '🚚公路' : String(mode) === 'rail' ? '🚂铁路' : '🚢水路' }}</span>
               <span>{{ (data as any).used?.toFixed(0) }} / {{ (data as any).total?.toFixed(0) }}</span>
             </div>
             <el-progress :percentage="(data as any).utilization_pct || 0" :color="(data as any).utilization_pct > 80 ? '#f44336' : (data as any).utilization_pct > 60 ? '#ff9800' : '#00c853'" :stroke-width="14" />

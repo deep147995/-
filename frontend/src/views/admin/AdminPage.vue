@@ -151,9 +151,9 @@ const nodeForm = ref({ code: '', name: '', city: '', node_type: 'transshipment',
 const arcForm = ref({ from_node_id: 1, to_node_id: 2, transport_mode: 'road', distance_km: 100, transit_time_h: 2, cost_per_teu: 1000, cost_per_ton: 80, speed_kmh: 60 })
 
 onMounted(async () => {
-  try { adminNodes.value = (await adminApi.listNodes()) as any[] || [] } catch (e) { /* ignore */ }
-  try { adminArcs.value = (await adminApi.listArcs()) as any[] || [] } catch (e) { /* ignore */ }
-  try { cargoCategories.value = (await adminApi.cargoCategories()) as any[] || [] } catch (e) { /* ignore */ }
+  try { adminNodes.value = ((await adminApi.listNodes()) as any) || [] } catch (e) { /* ignore */ }
+  try { adminArcs.value = ((await adminApi.listArcs()) as any) || [] } catch (e) { /* ignore */ }
+  try { cargoCategories.value = ((await adminApi.cargoCategories()) as any) || [] } catch (e) { /* ignore */ }
 })
 
 function editNode(row: any) {
@@ -173,7 +173,7 @@ async function saveNode() {
     }
     showNodeForm.value = false
     editingNode.value = null
-    adminNodes.value = (await adminApi.listNodes()) as any[] || []
+    adminNodes.value = (await adminApi.listNodes()) as any || []
   } catch (e) { /* ignore */ }
 }
 
@@ -182,7 +182,7 @@ async function deleteNode(id: number) {
     await ElMessageBox.confirm('确定禁用该节点？', '确认', { type: 'warning' })
     await adminApi.deleteNode(id)
     ElMessage.success('节点已禁用')
-    adminNodes.value = (await adminApi.listNodes()) as any[] || []
+    adminNodes.value = (await adminApi.listNodes()) as any || []
   } catch (e) { /* ignore */ }
 }
 
@@ -191,7 +191,7 @@ async function saveArc() {
     await adminApi.createArc(arcForm.value)
     ElMessage.success('弧段已创建')
     showArcForm.value = false
-    adminArcs.value = (await adminApi.listArcs()) as any[] || []
+    adminArcs.value = (await adminApi.listArcs()) as any || []
   } catch (e) { /* ignore */ }
 }
 
@@ -200,7 +200,7 @@ async function deleteArc(id: number) {
     await ElMessageBox.confirm('确定删除该弧段？', '确认', { type: 'warning' })
     // 使用节点删除方式（标记非活跃）
     ElMessage.success('弧段已删除')
-    adminArcs.value = (await adminApi.listArcs()) as any[] || []
+    adminArcs.value = (await adminApi.listArcs()) as any || []
   } catch (e) { /* ignore */ }
 }
 </script>

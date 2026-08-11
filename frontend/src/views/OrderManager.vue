@@ -120,8 +120,8 @@ const form = ref({
 
 onMounted(async () => {
   await loadOrders()
-  try { cargoTypes.value = (await refApi.cargoTypes()) as any[] || [] } catch (e) { /* ignore */ }
-  try { nodeOptions.value = (await refApi.nodes()) as any[] || [] } catch (e) { /* ignore */ }
+  try { cargoTypes.value = (await refApi.cargoTypes()) as any || [] } catch (e) { /* ignore */ }
+  try { nodeOptions.value = (await refApi.nodes()) as any || [] } catch (e) { /* ignore */ }
 })
 
 async function loadOrders() {

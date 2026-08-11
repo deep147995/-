@@ -44,7 +44,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, nextTick } from 'vue'
+import { ref, nextTick, onMounted } from 'vue'
 import * as echarts from 'echarts'
 import { orderApi, optimApi } from '@/api'
 

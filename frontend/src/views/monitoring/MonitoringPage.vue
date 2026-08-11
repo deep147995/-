@@ -58,7 +58,7 @@
         <div style="margin-top:16px;">
           <h4>运力详情</h4>
           <div v-if="detailNode.capacity" v-for="(cap, mode) in detailNode.capacity" :key="mode" style="margin:8px 0;">
-            <span>{{ modeLabel(mode as string) }}</span>
+            <span>{{ modeLabel(String(mode)) }}</span>
             <el-progress :percentage="(cap as any).utilization_pct || 0" :color="(cap as any).utilization_pct > 80 ? '#f44336' : '#00c853'" :stroke-width="12" style="margin-top:4px;" />
             <span style="font-size:11px;color:var(--color-text-muted);">{{ (cap as any).used }}/{{ (cap as any).total }}</span>
           </div>
