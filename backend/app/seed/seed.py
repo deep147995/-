@@ -208,18 +208,22 @@ def run_seed():
             db.commit()
             print("  ✅ 碳排放因子已填充")
 
-        # === 默认管理员用户 ===
+        # === 默认用户 ===
         if db.query(User).count() == 0:
-            print("📌 创建默认管理员...")
-            admin = User(
-                username="admin",
-                email="admin@xiangtong.com",
-                hashed_password=get_password_hash("admin123"),
-                role="admin",
-            )
-            db.add(admin)
+            print("📌 创建默认用户...")
+            default_users = [
+                User(username="admin", email="admin@xiangtong.com",
+                     hashed_password=get_password_hash("admin123"), role="admin"),
+                User(username="demo", email="demo@xiangtong.com",
+                     hashed_password=get_password_hash("demo123"), role="user"),
+                User(username="test", email="test@xiangtong.com",
+                     hashed_password=get_password_hash("test123"), role="user"),
+            ]
+            db.add_all(default_users)
             db.commit()
             print("  ✅ 管理员 admin/admin123 已创建")
+            print("  ✅ 演示账号 demo/demo123 已创建")
+            print("  ✅ 测试账号 test/test123 已创建")
 
         # === 运力快照 (模拟数据) ===
         if db.query(CapacitySnapshot).count() == 0:
