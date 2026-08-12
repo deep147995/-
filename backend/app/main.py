@@ -1,4 +1,4 @@
-"""FastAPI 主入口 — 有色金属多式联运智能决策与调度平台"""
+"""FastAPI 主入口 — 多式联运路径智能查询平台"""
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
@@ -31,7 +31,7 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title=settings.app_name,
         version=settings.app_version,
-        description="面向湖南省有色金属多式联运的全链路智能决策平台",
+        description="面向湖南省多式联运的全链路智能路径查询与比价平台",
         lifespan=lifespan,
     )
 
@@ -46,25 +46,16 @@ def create_app() -> FastAPI:
     )
 
     # 注册路由
-    from app.routers import (
-        orders, optimization, sensitivity, nodes,
-        waybills, environment, network_admin, dashboard, reference, auth,
-        nf_orders, nf_optimization, bulk_orders, bulk_optimization,
-    )
+    from app.routers import auth, nodes, network_admin, dashboard, reference
+    from app.routers import route_query, inquiry, shipment
     app.include_router(auth.router, prefix="/api", tags=["用户认证"])
-    app.include_router(nf_orders.router, prefix="/api", tags=["有色金属-NF订单"])
-    app.include_router(nf_optimization.router, prefix="/api", tags=["有色金属-NF优化"])
-    app.include_router(bulk_orders.router, prefix="/api", tags=["大宗货物-订单"])
-    app.include_router(bulk_optimization.router, prefix="/api", tags=["大宗货物-优化"])
-    app.include_router(orders.router, prefix="/api", tags=["订单管理"])
-    app.include_router(optimization.router, prefix="/api", tags=["智能优化"])
-    app.include_router(sensitivity.router, prefix="/api", tags=["敏感性分析"])
-    app.include_router(nodes.router, prefix="/api", tags=["节点监控"])
-    app.include_router(waybills.router, prefix="/api", tags=["电子运单"])
-    app.include_router(environment.router, prefix="/api", tags=["环保追踪"])
+    app.include_router(nodes.router, prefix="/api", tags=["节点查询"])
     app.include_router(network_admin.router, prefix="/api/admin", tags=["网络管理"])
-    app.include_router(dashboard.router, prefix="/api", tags=["运力看板"])
+    app.include_router(dashboard.router, prefix="/api", tags=["数据看板"])
     app.include_router(reference.router, prefix="/api", tags=["参考数据"])
+    app.include_router(route_query.router, prefix="/api", tags=["路径查询"])
+    app.include_router(inquiry.router, prefix="/api", tags=["询价报价"])
+    app.include_router(shipment.router, prefix="/api", tags=["运输订单"])
 
     @app.get("/")
     def root():

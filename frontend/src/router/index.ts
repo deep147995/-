@@ -18,37 +18,44 @@ const routes: RouteRecordRaw[] = [
     ],
   },
 
+  // 公开追踪页 (无侧边栏)
+  {
+    path: '/tracking',
+    name: 'PublicTracking',
+    component: () => import('@/views/shipment/TrackingPage.vue'),
+    meta: { title: '订单追踪' },
+  },
+
   // 主布局 (含侧边栏)
   {
     path: '/',
     component: () => import('@/views/Layout.vue'),
-    redirect: '/dashboard',
+    redirect: '/home',
     children: [
       // 首页
-      { path: '/dashboard', name: 'Dashboard', component: () => import('@/views/Dashboard.vue'), meta: { title: '首页看板', requiresAuth: true } },
+      { path: '/home', name: 'Home', component: () => import('@/views/HomePage.vue'), meta: { title: '首页', requiresAuth: true } },
 
-      // 大宗换装优化
-      { path: '/bulk/orders', name: 'BulkOrders', component: () => import('@/views/bulk/BulkOrderPage.vue'), meta: { title: '大宗订单', requiresAuth: true } },
-      { path: '/bulk/optimization', name: 'BulkOptimization', component: () => import('@/views/bulk/BulkOptimizationPage.vue'), meta: { title: '换装优化', requiresAuth: true } },
-      { path: '/bulk/results', name: 'BulkResults', component: () => import('@/views/bulk/BulkResultsPage.vue'), meta: { title: '优化结果', requiresAuth: true } },
+      // 路径查询
+      { path: '/routes/results', name: 'RouteResults', component: () => import('@/views/routes/RouteResultsPage.vue'), meta: { title: '路径查询结果', requiresAuth: true } },
+      { path: '/routes/detail', name: 'RouteDetail', component: () => import('@/views/routes/RouteDetailPage.vue'), meta: { title: '路径详情', requiresAuth: true } },
 
-      // 有色路径优化
-      { path: '/nf/orders', name: 'NFOrders', component: () => import('@/views/nf/NFOrderPage.vue'), meta: { title: '有色订单', requiresAuth: true } },
-      { path: '/nf/optimization', name: 'NFOptimization', component: () => import('@/views/nf/NFOptimizationPage.vue'), meta: { title: '路径优化', requiresAuth: true } },
-      { path: '/nf/results', name: 'NFResults', component: () => import('@/views/nf/NFResultsPage.vue'), meta: { title: '优化结果', requiresAuth: true } },
+      // 询价管理（托运人）
+      { path: '/inquiries', name: 'InquiryList', component: () => import('@/views/inquiry/InquiryListPage.vue'), meta: { title: '我的询价', requiresAuth: true } },
+      { path: '/inquiries/create', name: 'InquiryCreate', component: () => import('@/views/inquiry/InquiryFormPage.vue'), meta: { title: '发布询价', requiresAuth: true } },
+      { path: '/inquiries/:id', name: 'InquiryDetail', component: () => import('@/views/inquiry/InquiryDetailPage.vue'), meta: { title: '询价详情', requiresAuth: true } },
 
-      // 旧路由 (向后兼容，保留)
-      { path: '/orders', name: 'Orders', component: () => import('@/views/OrderManager.vue'), meta: { title: '订单管理', requiresAuth: true } },
-      { path: '/optimization', name: 'Optimization', component: () => import('@/views/optimization/OptimizationPage.vue'), meta: { title: '智能优化', requiresAuth: true } },
-      { path: '/decision', name: 'Decision', component: () => import('@/views/decision/DecisionPage.vue'), meta: { title: '方案决策', requiresAuth: true } },
+      // 报价大厅（承运人）
+      { path: '/quote-hall', name: 'QuoteHall', component: () => import('@/views/inquiry/QuoteHallPage.vue'), meta: { title: '询价大厅', requiresAuth: true } },
+      { path: '/quotes', name: 'MyQuotes', component: () => import('@/views/inquiry/MyQuotesPage.vue'), meta: { title: '我的报价', requiresAuth: true } },
 
-      // 公共功能
-      { path: '/nodes', name: 'Nodes', component: () => import('@/views/monitoring/MonitoringPage.vue'), meta: { title: '节点监控', requiresAuth: true } },
-      { path: '/emission', name: 'Emission', component: () => import('@/views/emission/EmissionPage.vue'), meta: { title: '环保追踪', requiresAuth: true } },
-      { path: '/waybills', name: 'Waybills', component: () => import('@/views/waybill/WaybillPage.vue'), meta: { title: '电子运单', requiresAuth: true } },
-      { path: '/scheduling', name: 'Scheduling', component: () => import('@/views/scheduling/SchedulingPage.vue'), meta: { title: '协同调度', requiresAuth: true } },
-      { path: '/visualization', name: 'Visualization', component: () => import('@/views/visualization/VisualizationPage.vue'), meta: { title: '路径可视化', requiresAuth: true } },
-      { path: '/settings', name: 'Settings', component: () => import('@/views/admin/AdminPage.vue'), meta: { title: '系统设置', requiresAuth: true } },
+      // 运输订单
+      { path: '/shipments', name: 'ShipmentList', component: () => import('@/views/shipment/ShipmentListPage.vue'), meta: { title: '运输订单', requiresAuth: true } },
+      { path: '/shipments/:id', name: 'ShipmentDetail', component: () => import('@/views/shipment/ShipmentDetailPage.vue'), meta: { title: '订单详情', requiresAuth: true } },
+
+      // 知识库
+      { path: '/nodes-ref', name: 'NodeReference', component: () => import('@/views/knowledge/NodeReferencePage.vue'), meta: { title: '节点速查', requiresAuth: true } },
+      { path: '/rates', name: 'RateStandards', component: () => import('@/views/knowledge/RateStandardPage.vue'), meta: { title: '费率标准', requiresAuth: true } },
+      { path: '/policy', name: 'PolicyInfo', component: () => import('@/views/knowledge/PolicyPage.vue'), meta: { title: '政策信息', requiresAuth: true } },
     ],
   },
 ]
@@ -58,15 +65,15 @@ const router = createRouter({
   routes,
 })
 
-// 导航守卫：未登录重定向到 /login
+// 导航守卫
 router.beforeEach((to, from, next) => {
   const authStore = useAuthStore()
-  const publicPages = ['/login', '/register']
+  const publicPages = ['/login', '/register', '/tracking']
 
-  if (!authStore.isAuthenticated && !publicPages.includes(to.path)) {
+  if (to.meta.requiresAuth && !authStore.isAuthenticated) {
     next('/login')
   } else if (authStore.isAuthenticated && publicPages.includes(to.path)) {
-    next('/dashboard')
+    next('/home')
   } else {
     next()
   }

@@ -13,6 +13,19 @@
       <el-form-item label="确认密码" prop="confirm_password">
         <el-input v-model="form.confirm_password" type="password" placeholder="请再次输入密码" show-password size="large" />
       </el-form-item>
+      <el-form-item label="注册角色" prop="role">
+        <el-radio-group v-model="form.role" size="large">
+          <el-radio-button value="shipper">托运人</el-radio-button>
+          <el-radio-button value="carrier">承运人</el-radio-button>
+          <el-radio-button value="receiver">收货人</el-radio-button>
+        </el-radio-group>
+      </el-form-item>
+      <el-form-item label="公司名称" prop="company_name">
+        <el-input v-model="form.company_name" placeholder="请输入公司名称（选填）" size="large" />
+      </el-form-item>
+      <el-form-item label="手机号" prop="phone">
+        <el-input v-model="form.phone" placeholder="请输入手机号（选填）" size="large" />
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" size="large" :loading="loading" @click="handleRegister" style="width:100%;">
           {{ loading ? '注册中...' : '注 册' }}
@@ -35,7 +48,10 @@ const router = useRouter()
 const authStore = useAuthStore()
 const loading = ref(false)
 
-const form = reactive({ email: '', username: '', password: '', confirm_password: '' })
+const form = reactive({
+  email: '', username: '', password: '', confirm_password: '',
+  role: 'shipper', company_name: '', phone: '',
+})
 
 const validateConfirm = (_rule: any, value: string, callback: any) => {
   if (value !== form.password) {
@@ -72,6 +88,9 @@ async function handleRegister() {
       username: form.username,
       password: form.password,
       confirm_password: form.confirm_password,
+      role: form.role,
+      company_name: form.company_name,
+      phone: form.phone,
     })
     ElMessage.success('注册成功！请登录')
     router.push('/login')
@@ -87,8 +106,9 @@ async function handleRegister() {
 .register-page { padding: 0; }
 .auth-link {
   text-align: center;
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   font-size: 14px;
-  a { color: var(--color-accent); text-decoration: none; &:hover { text-decoration: underline; } }
+  margin-top: 8px;
+  a { color: var(--color-primary); text-decoration: none; font-weight: 500; &:hover { text-decoration: underline; } }
 }
 </style>

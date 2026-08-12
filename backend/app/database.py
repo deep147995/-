@@ -1,20 +1,25 @@
-"""数据库连接管理"""
+"""数据库连接管理 — 支持 SQLite (开发) 与 MySQL (生产/Docker)"""
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker, declarative_base
 from app.config import get_settings
 
 settings = get_settings()
 
-# SQLite兼容：启用外键约束
-connect_args = {}
+# 根据数据库类型配置连接参数
+_connect_args = {}
+_pool_args = {}
 if settings.database_url.startswith("sqlite"):
-    connect_args = {"check_same_thread": False}
+    _connect_args = {"check_same_thread": False}
+else:
+    # MySQL 连接池配置
+    _pool_args = {"pool_size": 10, "max_overflow": 20, "pool_recycle": 3600}
 
 engine = create_engine(
     settings.database_url,
     echo=settings.debug,
-    connect_args=connect_args,
+    connect_args=_connect_args,
     pool_pre_ping=True,
+    **_pool_args,
 )
 
 # SQLite外键PRAGMA

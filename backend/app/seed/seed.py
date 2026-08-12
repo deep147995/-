@@ -1,23 +1,19 @@
-"""数据库种子数据填充 — 湖南省联运网络完整初始化数据"""
+"""数据库种子数据填充 — 湖南省多式联运网络 + 演示账号"""
 import random
+from datetime import datetime, timedelta
 from app.database import SessionLocal
 from app.models.network import Node, Arc
 from app.models.transport import TransportMode, EmissionFactor
 from app.models.cargo import CargoCategory
-from app.models.monitoring import CapacitySnapshot
 from app.models.user import User
+from app.models.route_template import RouteTemplate
 from app.utils.auth import get_password_hash
 
 # ============================================================
 # 节点数据: 16个关键节点 (对应论文表2-5)
-# 覆盖: 郴州→衡阳→株洲→湘潭→长沙→岳阳→(长江)→武汉→九江→芜湖→南京→上海
 # ============================================================
 NODES_DATA = [
-    # (code, name, city, node_type, facility_type, lat, lng,
-    #  cap_rail, cap_water, cap_road,
-    #  ts_time_rw, ts_time_rr, ts_time_ww,
-    #  ts_cost_rw, ts_cost_rr, ts_cost_ww)
-    ("N01", "郴州有色金属产业园", "郴州市", "origin", "smelter",
+    ("N01", "郴州产业园", "郴州市", "origin", "smelter",
      25.7705, 113.0146, 500, 0, 800, 0, 2.5, 0, 0, 150, 0),
     ("N02", "衡阳松木港", "衡阳市", "transshipment", "port",
      26.8932, 112.5720, 400, 300, 600, 4.0, 3.0, 3.5, 280, 180, 200),
@@ -49,10 +45,23 @@ NODES_DATA = [
      32.1600, 119.0200, 500, 1200, 600, 3.0, 2.0, 2.5, 200, 140, 160),
     ("N16", "上海洋山港", "上海市", "destination", "port",
      30.6200, 122.0700, 800, 2000, 1000, 3.0, 2.0, 2.5, 200, 140, 160),
+    # ===== 新增湖南省内节点 (N17-N22) =====
+    ("N17", "常德港(沅江枢纽)", "常德市", "transshipment", "port",
+     29.0300, 111.6800, 200, 500, 400, 4.0, 3.0, 3.0, 250, 170, 180),
+    ("N18", "益阳港(资江枢纽)", "益阳市", "transshipment", "port",
+     28.5800, 112.3500, 150, 400, 350, 4.5, 3.5, 3.5, 260, 180, 190),
+    ("N19", "娄底产业园(钢铁基地)", "娄底市", "origin", "smelter",
+     27.7300, 111.9900, 600, 0, 500, 0, 2.5, 0, 0, 140, 0),
+    ("N20", "怀化铁路枢纽", "怀化市", "transshipment", "rail_yard",
+     27.5500, 109.9700, 800, 0, 400, 0, 2.0, 0, 0, 110, 0),
+    ("N21", "永州产业园(对接广西)", "永州市", "origin", "smelter",
+     26.4200, 111.6100, 300, 200, 500, 5.0, 3.0, 4.0, 280, 190, 210),
+    ("N22", "邵阳产业园", "邵阳市", "origin", "smelter",
+     27.2400, 111.4700, 300, 0, 400, 0, 2.5, 0, 0, 150, 0),
 ]
 
 # ============================================================
-# 弧段数据: 公路/铁路/水运 (对应表4-4算例网络弧段)
+# 弧段数据: 公路/铁路/水运
 # ============================================================
 ARCS_DATA = [
     # ===== 公路 (road) =====
@@ -93,7 +102,7 @@ ARCS_DATA = [
     (13, 14, "rail", 340, 4.3, 2600, 130, 80, 0.022),
     (14, 15, "rail", 100, 1.3, 800, 40, 80, 0.022),
     (15, 16, "rail", 300, 3.8, 2300, 115, 80, 0.022),
-    # ===== 水运 (waterway) — 湘江+长江 =====
+    # ===== 水运 (waterway) =====
     (2, 4, "waterway", 135, 6.8, 800, 40, 20, 0.008),
     (2, 5, "waterway", 155, 7.8, 900, 45, 20, 0.008),
     (4, 5, "waterway", 35, 1.8, 250, 12, 20, 0.008),
@@ -111,6 +120,124 @@ ARCS_DATA = [
     (13, 14, "waterway", 345, 17.3, 1800, 90, 20, 0.008),
     (14, 15, "waterway", 105, 5.3, 600, 30, 20, 0.008),
     (15, 16, "waterway", 305, 15.3, 1600, 80, 20, 0.008),
+    # ===== 新增弧段: 常德/益阳/娄底/怀化/永州/邵阳 =====
+    # 常德 (N17) — 沅江→洞庭湖方向
+    (17, 18, "waterway", 85, 4.3, 500, 25, 20, 0.008),
+    (17, 18, "road", 95, 1.6, 1200, 80, 60, 0.062),
+    (17, 10, "waterway", 170, 8.5, 1000, 50, 20, 0.008),
+    (17, 10, "road", 185, 3.0, 2300, 145, 60, 0.062),
+    (17, 8, "rail", 175, 2.2, 1400, 70, 80, 0.022),
+    (17, 7, "road", 170, 2.8, 2100, 135, 60, 0.062),
+    # 益阳 (N18) — 资江→长沙/岳阳
+    (18, 7, "waterway", 80, 4.0, 480, 25, 20, 0.008),
+    (18, 7, "road", 75, 1.3, 950, 60, 60, 0.062),
+    (18, 10, "waterway", 130, 6.5, 800, 40, 20, 0.008),
+    (18, 9, "road", 70, 1.2, 900, 55, 60, 0.062),
+    # 娄底 (N19) — 钢铁基地→湘潭/株洲/邵阳
+    (19, 6, "road", 120, 2.0, 1500, 95, 60, 0.062),
+    (19, 3, "rail", 150, 1.9, 1200, 60, 80, 0.022),
+    (19, 5, "road", 115, 1.9, 1450, 90, 60, 0.062),
+    (19, 3, "road", 160, 2.7, 2000, 125, 60, 0.062),
+    (19, 22, "rail", 100, 1.3, 800, 40, 80, 0.022),
+    # 怀化 (N20) — 湘西铁路枢纽→娄底/邵阳
+    (20, 19, "rail", 230, 2.9, 1800, 90, 80, 0.022),
+    (20, 19, "road", 250, 4.2, 3100, 195, 60, 0.062),
+    (20, 22, "road", 200, 3.3, 2500, 155, 60, 0.062),
+    # 永州 (N21) — 湘南门户→衡阳/邵阳/郴州
+    (21, 2, "road", 140, 2.3, 1750, 110, 60, 0.062),
+    (21, 2, "rail", 135, 1.7, 1100, 55, 80, 0.022),
+    (21, 22, "road", 120, 2.0, 1500, 95, 60, 0.062),
+    (21, 1, "rail", 180, 2.3, 1400, 70, 80, 0.022),
+    # 邵阳 (N22) — 湘中工业→衡阳/湘潭
+    (22, 2, "road", 135, 2.2, 1700, 105, 60, 0.062),
+    (22, 2, "rail", 130, 1.6, 1050, 50, 80, 0.022),
+    (22, 6, "road", 150, 2.5, 1850, 115, 60, 0.062),
+]
+
+# ============================================================
+# 预置路径模板
+# ============================================================
+ROUTE_TEMPLATES_DATA = [
+    {
+        "name": "郴州→上海（铁水联运-快线）",
+        "origin_node_id": 1, "dest_node_id": 16,
+        "origin_city": "郴州市", "dest_city": "上海市",
+        "cargo_types": '["general", "nonferrous", "machinery"]',
+        "path_nodes": "[1, 3, 7, 10, 12, 13, 14, 15, 16]",
+        "mode_sequence": '["rail", "rail", "waterway", "waterway", "waterway", "waterway", "waterway", "waterway"]',
+        "typical_cost": 185, "typical_time": 72, "transship_count": 1,
+        "schedule_note": "株洲北站每日发车，长沙霞凝港周二/四/六发船",
+    },
+    {
+        "name": "郴州→上海（公水联运-经济型）",
+        "origin_node_id": 1, "dest_node_id": 16,
+        "origin_city": "郴州市", "dest_city": "上海市",
+        "cargo_types": '["general", "nonferrous"]',
+        "path_nodes": "[1, 2, 5, 7, 10, 12, 13, 14, 15, 16]",
+        "mode_sequence": '["road", "waterway", "waterway", "waterway", "waterway", "waterway", "waterway", "waterway", "waterway"]',
+        "typical_cost": 210, "typical_time": 96, "transship_count": 1,
+        "schedule_note": "衡阳松木港周一/三/五发船，岳阳城陵矶港每日发船",
+    },
+    {
+        "name": "岳阳→武汉（水运直达）",
+        "origin_node_id": 10, "dest_node_id": 12,
+        "origin_city": "岳阳市", "dest_city": "武汉市",
+        "cargo_types": '["general", "nonferrous", "machinery"]',
+        "path_nodes": "[10, 12]",
+        "mode_sequence": '["waterway"]',
+        "typical_cost": 60, "typical_time": 12, "transship_count": 0,
+        "schedule_note": "岳阳城陵矶港每日发船，约12小时到达武汉阳逻港",
+    },
+    {
+        "name": "长沙→南京（铁路直达）",
+        "origin_node_id": 8, "dest_node_id": 15,
+        "origin_city": "长沙市", "dest_city": "南京市",
+        "cargo_types": '["general", "nonferrous", "machinery"]',
+        "path_nodes": "[8, 10, 12, 13, 14, 15]",
+        "mode_sequence": '["rail", "rail", "rail", "rail", "rail"]',
+        "typical_cost": 130, "typical_time": 16, "transship_count": 0,
+        "schedule_note": "长沙北站每日2班货运列车，经岳阳/武汉/九江/芜湖直达南京",
+    },
+    {
+        "name": "株洲→上海（铁水联运-经岳阳）",
+        "origin_node_id": 3, "dest_node_id": 16,
+        "origin_city": "株洲市", "dest_city": "上海市",
+        "cargo_types": '["general", "nonferrous", "machinery"]',
+        "path_nodes": "[3, 8, 10, 12, 13, 14, 15, 16]",
+        "mode_sequence": '["rail", "rail", "waterway", "waterway", "waterway", "waterway", "waterway"]',
+        "typical_cost": 160, "typical_time": 60, "transship_count": 1,
+        "schedule_note": "株洲北站→长沙北站铁路每日发车，岳阳港周二/四/六发船",
+    },
+    {
+        "name": "怀化→上海（铁铁水联运）",
+        "origin_node_id": 20, "dest_node_id": 16,
+        "origin_city": "怀化市", "dest_city": "上海市",
+        "cargo_types": '["general", "nonferrous", "machinery"]',
+        "path_nodes": "[20, 19, 3, 8, 10, 12, 13, 14, 15, 16]",
+        "mode_sequence": '["rail", "rail", "rail", "rail", "waterway", "waterway", "waterway", "waterway", "waterway"]',
+        "typical_cost": 240, "typical_time": 82, "transship_count": 1,
+        "schedule_note": "怀化→娄底→株洲铁路每日发车，岳阳城陵矶港周二/四/六发船",
+    },
+    {
+        "name": "常德→上海（水水联运-经洞庭湖）",
+        "origin_node_id": 17, "dest_node_id": 16,
+        "origin_city": "常德市", "dest_city": "上海市",
+        "cargo_types": '["general", "nonferrous"]',
+        "path_nodes": "[17, 10, 12, 13, 14, 15, 16]",
+        "mode_sequence": '["waterway", "waterway", "waterway", "waterway", "waterway", "waterway"]',
+        "typical_cost": 130, "typical_time": 60, "transship_count": 1,
+        "schedule_note": "常德港周一/三/五发船，经洞庭湖至岳阳换装长江船",
+    },
+    {
+        "name": "永州→上海（铁水联运-经衡阳）",
+        "origin_node_id": 21, "dest_node_id": 16,
+        "origin_city": "永州市", "dest_city": "上海市",
+        "cargo_types": '["general", "nonferrous", "machinery"]',
+        "path_nodes": "[21, 2, 4, 7, 10, 12, 13, 14, 15, 16]",
+        "mode_sequence": '["rail", "waterway", "waterway", "waterway", "waterway", "waterway", "waterway", "waterway", "waterway"]',
+        "typical_cost": 200, "typical_time": 88, "transship_count": 1,
+        "schedule_note": "永州→衡阳铁路每日2班，衡阳松木港周一/三/五发船",
+    },
 ]
 
 
@@ -120,7 +247,7 @@ def run_seed():
     try:
         # === 节点 ===
         if db.query(Node).count() == 0:
-            print("📌 填充节点数据 (N01-N16)...")
+            print("📌 填充节点数据 (N01-N22)...")
             for n in NODES_DATA:
                 node = Node(
                     code=n[0], name=n[1], city=n[2], node_type=n[3],
@@ -131,7 +258,7 @@ def run_seed():
                 )
                 db.add(node)
             db.commit()
-            print("  ✅ 16个节点已填充")
+            print("  ✅ 22个节点已填充")
 
         # === 弧段 ===
         if db.query(Arc).count() == 0:
@@ -148,7 +275,7 @@ def run_seed():
             db.commit()
             print(f"  ✅ {len(ARCS_DATA)}条弧段已填充")
 
-        # === 运输方式参数 (表4-5) ===
+        # === 运输方式 ===
         if db.query(TransportMode).count() == 0:
             print("📌 填充运输方式参数...")
             modes = [
@@ -169,19 +296,19 @@ def run_seed():
             db.commit()
             print("  ✅ 运输方式参数已填充")
 
-        # === 货物品类 ===
+        # === 货物品类（扩展为三大类） ===
         if db.query(CargoCategory).count() == 0:
             print("📌 填充货物品类...")
             categories = [
-                CargoCategory(name="锌锭", category_code="ZINC_INGOT",
+                CargoCategory(name="普通大宗（煤炭/矿石）", category_code="GENERAL_BULK",
+                              default_value_per_ton=800, damage_tolerance=0.02,
+                              compatible_modes="R,T,W", is_hazardous=False),
+                CargoCategory(name="有色金属（铜/锌/铅）", category_code="NONFERROUS",
                               default_value_per_ton=22000, damage_tolerance=0.008,
                               compatible_modes="R,T,W", is_hazardous=False),
-                CargoCategory(name="铜材", category_code="COPPER",
-                              default_value_per_ton=68000, damage_tolerance=0.005,
+                CargoCategory(name="大型机械（工程机械）", category_code="MACHINERY",
+                              default_value_per_ton=50000, damage_tolerance=0.003,
                               compatible_modes="R,T,W", is_hazardous=False),
-                CargoCategory(name="铅锭", category_code="LEAD_INGOT",
-                              default_value_per_ton=18000, damage_tolerance=0.010,
-                              compatible_modes="R,T,W", is_hazardous=True),
                 CargoCategory(name="精密加工件", category_code="PRECISION",
                               default_value_per_ton=120000, damage_tolerance=0.003,
                               compatible_modes="R,T", is_hazardous=False),
@@ -208,38 +335,40 @@ def run_seed():
             db.commit()
             print("  ✅ 碳排放因子已填充")
 
-        # === 默认用户 ===
+        # === 默认用户（4种角色） ===
         if db.query(User).count() == 0:
-            print("📌 创建默认用户...")
+            print("📌 创建默认用户（4种角色）...")
             default_users = [
-                User(username="admin", email="admin@xiangtong.com",
-                     hashed_password=get_password_hash("admin123"), role="admin"),
-                User(username="demo", email="demo@xiangtong.com",
-                     hashed_password=get_password_hash("demo123"), role="user"),
-                User(username="test", email="test@xiangtong.com",
-                     hashed_password=get_password_hash("test123"), role="user"),
+                User(username="admin", email="admin@logistics.com",
+                     hashed_password=get_password_hash("admin123"), role="admin",
+                     company_name="平台管理", phone="13800000000"),
+                User(username="shipper", email="shipper@logistics.com",
+                     hashed_password=get_password_hash("shipper123"), role="shipper",
+                     company_name="湖南有色物流有限公司", phone="13800000001",
+                     credit_code="91430100MA4L123456"),
+                User(username="carrier", email="carrier@logistics.com",
+                     hashed_password=get_password_hash("carrier123"), role="carrier",
+                     company_name="长沙联运物流有限公司", phone="13800000002",
+                     credit_code="91430100MA4L654321"),
+                User(username="receiver", email="receiver@logistics.com",
+                     hashed_password=get_password_hash("receiver123"), role="receiver",
+                     company_name="上海宝钢收货部", phone="13800000003"),
             ]
             db.add_all(default_users)
             db.commit()
             print("  ✅ 管理员 admin/admin123 已创建")
-            print("  ✅ 演示账号 demo/demo123 已创建")
-            print("  ✅ 测试账号 test/test123 已创建")
+            print("  ✅ 托运人 shipper/shipper123 已创建")
+            print("  ✅ 承运人 carrier/carrier123 已创建")
+            print("  ✅ 收货人 receiver/receiver123 已创建")
 
-        # === 运力快照 (模拟数据) ===
-        if db.query(CapacitySnapshot).count() == 0:
-            print("📌 生成运力快照...")
-            nodes = db.query(Node).all()
-            for node in nodes:
-                for mode, cap in [("road", node.capacity_road), ("rail", node.capacity_rail), ("waterway", node.capacity_water)]:
-                    if cap > 0:
-                        snap = CapacitySnapshot(
-                            node_id=node.id, mode=mode,
-                            used_capacity=round(random.uniform(0.2, 0.7) * cap, 2),
-                            total_capacity=cap,
-                        )
-                        db.add(snap)
+        # === 预置路径模板 ===
+        if db.query(RouteTemplate).count() == 0:
+            print("📌 填充预置路径模板...")
+            for t in ROUTE_TEMPLATES_DATA:
+                template = RouteTemplate(**t)
+                db.add(template)
             db.commit()
-            print("  ✅ 运力快照已生成")
+            print(f"  ✅ {len(ROUTE_TEMPLATES_DATA)}条预置路径模板已填充")
 
         print("🎉 数据库种子数据填充完毕!")
 

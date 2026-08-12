@@ -1,8 +1,10 @@
-/** TypeScript 类型定义 */
+/** TypeScript 类型定义 — 多式联运路径智能查询平台 */
 
-// 认证
+// ====== 认证 ======
 export interface User {
-  id: number; username: string; email: string; role: string; created_at?: string
+  id: number; username: string; email: string; role: string
+  company_name?: string; phone?: string; credit_code?: string
+  created_at?: string
 }
 
 export interface LoginRequest {
@@ -11,118 +13,125 @@ export interface LoginRequest {
 
 export interface RegisterRequest {
   email: string; username: string; password: string; confirm_password: string
+  role?: string; company_name?: string; phone?: string; credit_code?: string
 }
 
 export interface TokenResponse {
   access_token: string; token_type: string; user: User
 }
 
-// 网络
-export interface Node {
+// ====== 网络 ======
+export interface NodeInfo {
   id: number; code: string; name: string; city: string
   node_type: string; facility_type: string
   lat: number; lng: number
   capacity_rail: number; capacity_water: number; capacity_road: number
+  transship_time_rw?: number; transship_time_rr?: number; transship_time_ww?: number
+  transship_cost_rw?: number; transship_cost_rr?: number; transship_cost_ww?: number
   current_queue_h: number; status: string
-  capacity?: Record<string, CapacityInfo>
-  overall_utilization_pct?: number
+  capacity?: Record<string, { total: number }>
+  total_capacity?: number
+  transship?: Record<string, { time_h: number; cost: number }>
 }
 
-export interface CapacityInfo {
-  used: number; total: number; utilization_pct: number
-}
-
-export interface Arc {
-  id: number; from_node_id: number; to_node_id: number
-  transport_mode: string; distance_km: number
-  transit_time_h: number; cost_per_teu: number; cost_per_ton: number
-  speed_kmh: number; carbon_factor: number
-}
-
-// 订单
-export interface Order {
-  id: number; order_no: string; cargo_name: string
-  cargo_category_id?: number; cargo_category_name?: string
-  weight_ton: number; volume_teu: number; value_per_ton: number
-  origin_node_id: number; origin_name?: string
-  destination_node_id: number; destination_name?: string
-  time_window_h: number; is_urgent: boolean; status: string
-  created_at?: string; updated_at?: string
-}
-
-export interface OrderCreate {
-  cargo_name: string; cargo_category_id?: number
-  weight_ton: number; volume_teu: number; value_per_ton: number
-  origin_node_id: number; destination_node_id: number
-  time_window_h: number; is_urgent: boolean
-}
-
-// 优化
-export interface GAParams {
-  pop_size: number; max_generations: number
-  crossover_rate: number; mutation_rate: number
-  elite_count: number; tournament_size: number
-  stagnation_limit: number
-}
-
-export interface TaskStatus {
-  task_id: string; status: string; progress: number
-  current_gen: number; total_generations: number; message: string
-  best_fitness?: number
+// ====== 路径查询 ======
+export interface RouteSearchRequest {
+  origin_city: string; dest_city: string
+  cargo_type: string; weight_ton: number
+  max_transship: number
 }
 
 export interface RouteSegment {
   from_node_id: number; from_node_name: string
   to_node_id: number; to_node_name: string
-  mode: string; mode_name: string
-  distance_km: number; time_h: number; cost: number; carbon_kg: number
+  transport_mode: string; mode_label: string
+  distance_km: number; transit_time_h: number
+  cost_per_ton: number; carbon_kg: number
 }
 
-export interface SchemeResult {
-  id: number; order_id: number; scheme_rank: number
-  route_sequence: number[]; mode_sequence: string[]
-  total_cost: number; transport_cost: number; transship_cost: number
-  time_cost: number; damage_cost: number; penalty_cost: number
-  total_time_h: number; total_distance_km: number; total_carbon_kg: number
-  convergence_data: ConvergencePoint[]
-  route_segments: RouteSegment[]
-  is_joint: boolean; related_order_ids: number[]
+export interface RouteResult {
+  id: string; name: string
+  origin_city: string; dest_city: string
+  path_nodes: number[]; path_names: string[]
+  mode_sequence: string[]; mode_labels: string[]; mode_icons: string[]
+  segments: RouteSegment[]
+  total_cost_per_ton: number; total_time_h: number
+  total_distance_km: number; total_carbon_kg: number
+  transship_count: number
+  transport_cost: number; transship_cost: number; total_cost: number
+  labels: string[]
+  schedule_note: string; is_template: boolean
 }
 
-export interface ConvergencePoint {
-  generation: number; best_fitness: number
-  avg_fitness: number; worst_fitness: number
+export interface RouteDetail {
+  route: RouteResult
+  cost_breakdown_table: Array<{
+    segment: string; mode: string; distance: string
+    time: string; cost: string; carbon: string
+  }>
+  timeline: Array<{
+    step: number; node: string; action: string; time: string; mode: string
+  }>
+  schedule_reference: string[]
 }
 
-// 敏感性分析
-export interface SensitivityResult {
-  param_name: string; param_values: number[]
-  optimal_costs: number[]; optimal_times: number[]
-  results: SensitivityPoint[]
-  switch_points: SwitchPoint[]
+// ====== 询价报价 ======
+export interface InquiryItem {
+  id: number; inquiry_no: string
+  shipper_id: number; shipper_name?: string
+  cargo_name: string; cargo_type: string; weight_ton: number
+  origin_city: string; dest_city: string
+  origin_node_id?: number; dest_node_id?: number
+  desired_price?: number; desired_time_h?: number
+  route_ref?: any; status: string
+  quotation_count: number
+  quotations?: QuotationItem[]
+  created_at?: string
 }
 
-export interface SensitivityPoint {
-  param_value: number; total_cost: number
-  total_time_h: number; total_carbon_kg: number
-  mode_sequence: string[]; route_nodes: number[]
+export interface QuotationItem {
+  id: number; inquiry_id: number
+  carrier_id: number; carrier_name?: string
+  price_per_ton: number; total_price: number
+  available_days: number; valid_until?: string
+  note: string; status: string
+  created_at?: string
 }
 
-export interface SwitchPoint {
-  param_value: number; prev_modes: string[]
-  curr_modes: string[]; cost_change: number
+// ====== 运输订单 ======
+export interface ShipmentItem {
+  id: number; shipment_no: string
+  inquiry_id?: number; quotation_id?: number
+  shipper_id: number; shipper_name?: string
+  carrier_id?: number; carrier_name?: string
+  route_info: any; cargo_info: any
+  total_cost: number; status: string
+  events: ShipmentEvent[]
+  created_at?: string; updated_at?: string
 }
 
-// 运单
-export interface Waybill {
-  id: number; waybill_no: string; order_id: number; result_id: number
-  shipper: string; consignee: string; mto: string
-  container_type: string; route_json: any[]
-  hash_signature: string; status: string
-  issued_at?: string; created_at?: string
+export interface ShipmentEvent {
+  id: number; shipment_id: number
+  node_name: string; event_type: string
+  location: string; timestamp?: string
+  note: string; label: string
 }
 
-// 通用
+// ====== 城市 ======
+export interface CityOption {
+  city: string; node_ids: number[]; node_names: string[]
+}
+
+// ====== 看板统计 ======
+export interface PlatformStats {
+  total_inquiries: number; open_inquiries: number
+  total_shipments: number; in_transit_shipments: number
+  delivered_shipments: number
+  total_route_templates: number
+  active_nodes: number; active_arcs: number
+}
+
+// ====== 通用 ======
 export interface ApiResponse<T> {
   code: number; message: string; data: T
 }

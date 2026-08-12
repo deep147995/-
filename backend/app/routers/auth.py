@@ -1,4 +1,4 @@
-"""用户认证路由: 注册、登录、获取当前用户"""
+"""用户认证路由: 注册、登录、获取当前用户（多角色支持）"""
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
@@ -17,11 +17,9 @@ router = APIRouter()
 
 @router.post("/auth/register", response_model=dict, summary="用户注册")
 def register(body: UserRegister, db: Session = Depends(get_db)):
-    """注册新用户"""
-    # 检查用户名是否已存在
+    """注册新用户（需选择角色：shipper/carrier/receiver）"""
     if db.query(User).filter(User.username == body.username).first():
         raise HTTPException(status_code=400, detail="用户名已被注册")
-    # 检查邮箱是否已存在
     if db.query(User).filter(User.email == body.email).first():
         raise HTTPException(status_code=400, detail="邮箱已被注册")
 
@@ -29,22 +27,25 @@ def register(body: UserRegister, db: Session = Depends(get_db)):
         username=body.username,
         email=body.email,
         hashed_password=get_password_hash(body.password),
-        role="user",
+        role=body.role,
+        company_name=body.company_name,
+        phone=body.phone,
+        credit_code=body.credit_code,
     )
     db.add(user)
     db.commit()
     db.refresh(user)
-    return {"message": "注册成功", "user_id": user.id}
+    return {"message": "注册成功", "user_id": user.id, "role": user.role}
 
 
 @router.post("/auth/login", response_model=TokenResponse, summary="用户登录")
 def login(body: UserLogin, db: Session = Depends(get_db)):
-    """用户登录，返回 JWT token"""
+    """用户登录，返回 JWT token（含角色信息）"""
     user = db.query(User).filter(User.username == body.username).first()
     if not user or not verify_password(body.password, user.hashed_password):
         raise HTTPException(status_code=401, detail="用户名或密码错误")
 
-    access_token = create_access_token(data={"sub": user.username})
+    access_token = create_access_token(data={"sub": user.username, "role": user.role})
     return TokenResponse(
         access_token=access_token,
         token_type="bearer",

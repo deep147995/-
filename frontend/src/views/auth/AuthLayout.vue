@@ -2,10 +2,10 @@
   <div class="auth-layout">
     <div class="auth-card">
       <div class="auth-logo">
-        <el-icon :size="36"><PictureFilled /></el-icon>
-        <span>多式联运平台</span>
+        <el-icon :size="36" color="#1A73E8"><Ship /></el-icon>
+        <span>多式联运查询平台</span>
       </div>
-      <p class="auth-subtitle">有色金属多式联运智能决策与调度平台</p>
+      <p class="auth-subtitle">湖南省多式联运路径智能查询与比价平台</p>
       <router-view />
     </div>
   </div>
@@ -20,15 +20,16 @@
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-  background: var(--color-bg-dark);
+  background: linear-gradient(135deg, #F5F7FA 0%, #E8F0FE 100%);
 }
 
 .auth-card {
   width: 440px;
   padding: 40px;
-  background: var(--color-bg-card);
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
+  background: #FFFFFF;
+  border: 1px solid var(--color-border-light);
+  border-radius: 16px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.06);
   animation: fadeInUp 0.5s ease-out;
 }
 
@@ -37,16 +38,15 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  color: var(--color-accent);
-  font-size: 26px;
+  color: var(--color-primary);
+  font-size: 24px;
   font-weight: 700;
-  letter-spacing: 3px;
   margin-bottom: 8px;
 }
 
 .auth-subtitle {
   text-align: center;
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   font-size: 13px;
   margin-bottom: 32px;
 }

@@ -16,6 +16,15 @@
     <div class="auth-link">
       还没有账号？<router-link to="/register">立即注册</router-link>
     </div>
+    <div class="preset-accounts">
+      <p class="preset-title">预置演示账号</p>
+      <div class="account-grid">
+        <span class="account-item">管理员：admin / admin123</span>
+        <span class="account-item">托运人：shipper / shipper123</span>
+        <span class="account-item">承运人：carrier / carrier123</span>
+        <span class="account-item">收货人：receiver / receiver123</span>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -40,7 +49,7 @@ async function handleLogin() {
   try {
     await authStore.login({ username: form.username, password: form.password })
     ElMessage.success('登录成功')
-    router.push('/dashboard')
+    router.push('/home')
   } catch (e: any) {
     // 错误已在拦截器处理
   } finally {
@@ -53,8 +62,31 @@ async function handleLogin() {
 .login-page { padding: 0; }
 .auth-link {
   text-align: center;
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   font-size: 14px;
-  a { color: var(--color-accent); text-decoration: none; &:hover { text-decoration: underline; } }
+  margin-top: 8px;
+  a { color: var(--color-primary); text-decoration: none; font-weight: 500; &:hover { text-decoration: underline; } }
+}
+
+.preset-accounts {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border-light);
+  .preset-title {
+    font-size: 12px;
+    color: var(--color-text-muted);
+    margin-bottom: 8px;
+    text-align: center;
+  }
+  .account-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 12px;
+    .account-item {
+      font-size: 11px;
+      color: var(--color-text-muted);
+      font-family: monospace;
+    }
+  }
 }
 </style>

@@ -3,79 +3,97 @@
     <!-- 侧边栏 -->
     <aside class="sidebar">
       <div class="sidebar-logo">
-        <el-icon :size="28"><PictureFilled /></el-icon>
-        <span class="logo-text">多式联运</span>
+        <el-icon :size="24" color="var(--color-primary)"><Ship /></el-icon>
+        <span class="logo-text">多式联运查询平台</span>
       </div>
-      <el-menu :default-active="activeMenu" router background-color="transparent" text-color="#8899aa" active-text-color="#f0a500">
-        <el-menu-item index="/dashboard">
-          <el-icon><DataAnalysis /></el-icon>
-          <span>首页看板</span>
+
+      <el-menu :default-active="activeMenu" router background-color="transparent"
+               text-color="var(--color-text-secondary)" active-text-color="var(--color-primary)">
+        <!-- 首页 -->
+        <el-menu-item index="/home">
+          <el-icon><HomeFilled /></el-icon>
+          <span>首页</span>
         </el-menu-item>
 
-        <!-- 大宗换装优化 -->
-        <el-sub-menu index="bulk-group">
-          <template #title>
-            <el-icon><Box /></el-icon>
-            <span>大宗换装优化</span>
-          </template>
-          <el-menu-item index="/bulk/orders">订单管理</el-menu-item>
-          <el-menu-item index="/bulk/optimization">换装优化</el-menu-item>
-          <el-menu-item index="/bulk/results">优化结果</el-menu-item>
-        </el-sub-menu>
+        <!-- 托运人菜单 -->
+        <template v-if="isShipper || isAdmin">
+          <el-menu-item index="/routes/results">
+            <el-icon><Search /></el-icon>
+            <span>路径查询</span>
+          </el-menu-item>
+          <el-menu-item index="/inquiries">
+            <el-icon><Document /></el-icon>
+            <span>我的询价</span>
+          </el-menu-item>
+        </template>
 
-        <!-- 有色路径优化 -->
-        <el-sub-menu index="nf-group">
-          <template #title>
-            <el-icon><TrendCharts /></el-icon>
-            <span>有色路径优化</span>
-          </template>
-          <el-menu-item index="/nf/orders">订单管理</el-menu-item>
-          <el-menu-item index="/nf/optimization">路径优化</el-menu-item>
-          <el-menu-item index="/nf/results">优化结果</el-menu-item>
-        </el-sub-menu>
+        <!-- 承运人菜单 -->
+        <template v-if="isCarrier || isAdmin">
+          <el-menu-item index="/quote-hall">
+            <el-icon><List /></el-icon>
+            <span>询价大厅</span>
+          </el-menu-item>
+          <el-menu-item index="/quotes">
+            <el-icon><Tickets /></el-icon>
+            <span>我的报价</span>
+          </el-menu-item>
+        </template>
 
-        <!-- 公共功能 -->
-        <el-sub-menu index="shared-group">
+        <!-- 运输订单 (所有角色) -->
+        <template v-if="isAuthenticated">
+          <el-menu-item index="/shipments">
+            <el-icon><Van /></el-icon>
+            <span>运输订单</span>
+          </el-menu-item>
+        </template>
+
+        <!-- 知识库 -->
+        <el-sub-menu index="knowledge">
           <template #title>
-            <el-icon><Menu /></el-icon>
-            <span>公共功能</span>
+            <el-icon><Reading /></el-icon>
+            <span>知识库</span>
           </template>
-          <el-menu-item index="/nodes">节点监控</el-menu-item>
-          <el-menu-item index="/emission">环保追踪</el-menu-item>
-          <el-menu-item index="/waybills">电子运单</el-menu-item>
-          <el-menu-item index="/visualization">路径可视化</el-menu-item>
-          <el-menu-item index="/settings">系统设置</el-menu-item>
+          <el-menu-item index="/nodes-ref">节点速查</el-menu-item>
+          <el-menu-item index="/rates">费率标准</el-menu-item>
+          <el-menu-item index="/policy">政策信息</el-menu-item>
         </el-sub-menu>
       </el-menu>
+
       <div class="sidebar-footer">
-        <span>v2.0.0 | 2024</span>
+        <span>v2.0 | 湖南多式联运</span>
       </div>
     </aside>
 
     <!-- 主内容区 -->
     <div class="main-area">
       <header class="top-bar">
-        <div class="breadcrumb">
+        <div class="breadcrumb-area">
           <el-breadcrumb separator="/">
-            <el-breadcrumb-item :to="{ path: '/' }">首页</el-breadcrumb-item>
+            <el-breadcrumb-item :to="{ path: '/home' }">首页</el-breadcrumb-item>
             <el-breadcrumb-item v-if="pageTitle">{{ pageTitle }}</el-breadcrumb-item>
           </el-breadcrumb>
         </div>
         <div class="top-actions">
-          <el-tag type="success" size="small" effect="dark">🟢 系统运行中</el-tag>
           <el-dropdown v-if="authStore.user" trigger="click">
             <span class="user-info">
-              <el-icon :size="18"><User /></el-icon>
-              <span>{{ authStore.user.username }}</span>
-              <el-tag size="small" :type="authStore.user.role === 'admin' ? 'warning' : 'info'" effect="dark">
-                {{ authStore.user.role === 'admin' ? '管理员' : '用户' }}
+              <el-avatar :size="32" icon="UserFilled" />
+              <span class="username">{{ authStore.user.username }}</span>
+              <el-tag size="small" :type="roleTagType" effect="light" round>
+                {{ roleLabel }}
               </el-tag>
               <el-icon><ArrowDown /></el-icon>
             </span>
             <template #dropdown>
               <el-dropdown-menu>
                 <el-dropdown-item disabled>
-                  <span style="color:var(--color-text-muted);">{{ authStore.user.email }}</span>
+                  <div style="color: var(--color-text-secondary); font-size: 13px;">
+                    {{ authStore.user.email }}
+                  </div>
+                </el-dropdown-item>
+                <el-dropdown-item v-if="authStore.user.company_name" disabled>
+                  <div style="color: var(--color-text-secondary); font-size: 12px;">
+                    {{ authStore.user.company_name }}
+                  </div>
                 </el-dropdown-item>
                 <el-dropdown-item divided @click="handleLogout">
                   <el-icon><SwitchButton /></el-icon> 退出登录
@@ -105,18 +123,28 @@ import { useAuthStore } from '@/stores/auth'
 const route = useRoute()
 const authStore = useAuthStore()
 
-const activeMenu = computed(() => {
-  // 对于子菜单中的项，返回具体路径
-  return route.path
-})
+const isAuthenticated = computed(() => authStore.isAuthenticated)
+const isShipper = computed(() => authStore.user?.role === 'shipper')
+const isCarrier = computed(() => authStore.user?.role === 'carrier')
+const isReceiver = computed(() => authStore.user?.role === 'receiver')
+const isAdmin = computed(() => authStore.user?.role === 'admin')
+
+const activeMenu = computed(() => route.path)
 const pageTitle = computed(() => route.meta?.title as string || '')
+
+const roleTagType = computed(() => {
+  const m: Record<string, string> = { admin: 'danger', shipper: 'primary', carrier: 'success', receiver: 'warning' }
+  return m[authStore.user?.role || ''] || 'info'
+})
+const roleLabel = computed(() => {
+  const m: Record<string, string> = { admin: '管理员', shipper: '托运人', carrier: '承运人', receiver: '收货人' }
+  return m[authStore.user?.role || ''] || '用户'
+})
 
 async function handleLogout() {
   try {
     await ElMessageBox.confirm('确定要退出登录吗？', '确认退出', { type: 'warning' })
-  } catch {
-    return
-  }
+  } catch { return }
   authStore.logout()
 }
 </script>
@@ -129,35 +157,36 @@ async function handleLogout() {
 }
 
 .sidebar {
-  width: 220px;
-  min-width: 220px;
+  width: 230px;
+  min-width: 230px;
   background: var(--color-bg-sidebar);
   display: flex;
   flex-direction: column;
-  border-right: 1px solid var(--color-border);
+  border-right: 1px solid var(--color-border-light);
+  box-shadow: 2px 0 8px rgba(0,0,0,0.04);
 
   .sidebar-logo {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 20px;
-    color: var(--color-accent);
-    border-bottom: 1px solid var(--color-border);
+    padding: 20px 16px;
+    color: var(--color-primary);
+    border-bottom: 1px solid var(--color-border-light);
 
     .logo-text {
-      font-size: 18px;
+      font-size: 16px;
       font-weight: 700;
-      letter-spacing: 2px;
+      white-space: nowrap;
     }
   }
 
   .sidebar-footer {
     margin-top: auto;
-    padding: 16px 20px;
+    padding: 16px;
     font-size: 11px;
     color: var(--color-text-muted);
     text-align: center;
-    border-top: 1px solid var(--color-border);
+    border-top: 1px solid var(--color-border-light);
   }
 }
 
@@ -171,7 +200,7 @@ async function handleLogout() {
 .top-bar {
   height: 56px;
   background: var(--color-bg-card);
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border-light);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -188,22 +217,24 @@ async function handleLogout() {
     display: flex;
     align-items: center;
     gap: 8px;
-    color: var(--color-text-light);
     cursor: pointer;
-    font-size: 14px;
-
-    &:hover { color: var(--color-accent); }
+    padding: 4px 8px;
+    border-radius: 8px;
+    transition: background 0.2s;
+    &:hover { background: var(--color-bg); }
+    .username { font-size: 14px; font-weight: 500; }
   }
 }
 
 .content {
   flex: 1;
   overflow-y: auto;
-  padding: 20px 24px;
+  padding: 24px;
+  background: var(--color-bg);
 }
 
 .fade-enter-active, .fade-leave-active {
-  transition: opacity 0.25s ease;
+  transition: opacity 0.2s ease;
 }
 .fade-enter-from, .fade-leave-to {
   opacity: 0;

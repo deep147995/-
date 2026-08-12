@@ -1,5 +1,5 @@
 """认证相关 Pydantic 模型"""
-from pydantic import BaseModel, EmailStr, field_validator
+from pydantic import BaseModel, field_validator
 from typing import Optional
 from datetime import datetime
 
@@ -9,6 +9,10 @@ class UserRegister(BaseModel):
     username: str
     password: str
     confirm_password: str
+    role: str = "shipper"  # admin / shipper / carrier / receiver
+    company_name: str = ""
+    phone: str = ""
+    credit_code: Optional[str] = None
 
     @field_validator("username")
     @classmethod
@@ -31,6 +35,13 @@ class UserRegister(BaseModel):
             raise ValueError("两次密码输入不一致")
         return v
 
+    @field_validator("role")
+    @classmethod
+    def role_valid(cls, v: str) -> str:
+        if v not in ("admin", "shipper", "carrier", "receiver"):
+            raise ValueError("角色必须是 admin/shipper/carrier/receiver 之一")
+        return v
+
 
 class UserLogin(BaseModel):
     username: str
@@ -42,10 +53,12 @@ class UserResponse(BaseModel):
     username: str
     email: str
     role: str
+    company_name: str = ""
+    phone: str = ""
+    credit_code: Optional[str] = None
     created_at: Optional[datetime] = None
 
-    class Config:
-        from_attributes = True
+    model_config = {"from_attributes": True}
 
 
 class TokenResponse(BaseModel):

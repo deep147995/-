@@ -31,3 +31,16 @@ def get_transport_mode_params(db: Session = Depends(get_db)):
     """运输方式参数参考"""
     modes = db.query(TransportMode).all()
     return [m.to_dict() for m in modes]
+
+
+@router.get("/reference/cities", response_model=list, summary="城市列表（模糊搜索用）")
+def list_cities(db: Session = Depends(get_db)):
+    """返回所有不重复的城市名及对应的节点信息"""
+    nodes = db.query(Node).filter(Node.is_active == True).all()
+    city_map = {}
+    for n in nodes:
+        if n.city not in city_map:
+            city_map[n.city] = {"city": n.city, "node_ids": [], "node_names": []}
+        city_map[n.city]["node_ids"].append(n.id)
+        city_map[n.city]["node_names"].append(n.name)
+    return list(city_map.values())

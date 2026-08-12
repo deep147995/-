@@ -1,45 +1,48 @@
-version: '3.8'
-
 services:
-  db:
-    image: postgres:15
+  mysql:
+    image: mysql:8.0
+    container_name: logistics_mysql
     environment:
-      POSTGRES_DB: nonferrous_logistics
-      POSTGRES_USER: nf_user
-      POSTGRES_PASSWORD: nf_pass_2024
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: logistics_db
+      MYSQL_CHARSET: utf8mb4
+      MYSQL_COLLATION: utf8mb4_unicode_ci
     ports:
-      - "5432:5432"
+      - "3306:3306"
     volumes:
-      - pgdata:/var/lib/postgresql/data
-      - ./init_db.sql:/docker-entrypoint-initdb.d/init_db.sql
+      - mysql_data:/var/lib/mysql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U nf_user -d nonferrous_logistics"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot123"]
       interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 10
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
 
   backend:
     build: ./backend
+    container_name: logistics_backend
     ports:
       - "8000:8000"
     environment:
-      DATABASE_URL: postgresql://nf_user:nf_pass_2024@db:5432/nonferrous_logistics
-      CORS_ORIGINS: http://localhost:5173,http://localhost:3000
+      DATABASE_URL: mysql+pymysql://root:root123@mysql:3306/logistics_db?charset=utf8mb4
+      CORS_ORIGINS: http://localhost:8080,http://127.0.0.1:8080
+      JWT_SECRET_KEY: logistics-platform-jwt-secret-change-in-production
+      JWT_ALGORITHM: HS256
+      JWT_EXPIRE_MINUTES: "1440"
+      DEBUG: "false"
     depends_on:
-      db:
+      mysql:
         condition: service_healthy
-    volumes:
-      - ./backend:/app
+    restart: unless-stopped
 
   frontend:
     build: ./frontend
+    container_name: logistics_frontend
     ports:
-      - "5173:5173"
+      - "8080:80"
     depends_on:
       - backend
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
+    restart: unless-stopped
 
 volumes:
-  pgdata:
+  mysql_data:
