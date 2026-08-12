@@ -15,7 +15,7 @@ class Waybill(Base):
     result_id = Column(Integer, ForeignKey("optimization_results.id"), nullable=True)
     shipper = Column(String(100), default="")
     consignee = Column(String(100), default="")
-    mto = Column(String(100), default="湘通智链多式联运平台")
+    mto = Column(String(100), default="多式联运平台")
     container_type = Column(String(20), default="40尺标准柜")
     route_json = Column(Text, default="[]")
     hash_signature = Column(String(64), default="")

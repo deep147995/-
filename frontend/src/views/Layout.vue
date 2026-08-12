@@ -4,7 +4,7 @@
     <aside class="sidebar">
       <div class="sidebar-logo">
         <el-icon :size="28"><PictureFilled /></el-icon>
-        <span class="logo-text">湘通智链</span>
+        <span class="logo-text">多式联运</span>
       </div>
       <el-menu :default-active="activeMenu" router background-color="transparent" text-color="#8899aa" active-text-color="#f0a500">
         <el-menu-item index="/dashboard">

@@ -231,7 +231,7 @@ CREATE TABLE IF NOT EXISTS waybills (
     result_id INTEGER REFERENCES optimization_results(id),
     shipper VARCHAR(100) DEFAULT '',
     consignee VARCHAR(100) DEFAULT '',
-    mto VARCHAR(100) DEFAULT '湘通智链多式联运平台',
+    mto VARCHAR(100) DEFAULT '多式联运平台',
     container_type VARCHAR(20) DEFAULT '40尺标准柜',
     route_json JSONB DEFAULT '[]',
     hash_signature VARCHAR(64) DEFAULT '',

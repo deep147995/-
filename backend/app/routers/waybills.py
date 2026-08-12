@@ -41,7 +41,7 @@ def generate_waybill(req: WaybillGenerateRequest, db: Session = Depends(get_db))
         "waybill_no": _generate_waybill_no(),
         "shipper": req.shipper or "湖南省有色金属集团有限公司",
         "consignee": req.consignee or "上海有色金属贸易有限公司",
-        "mto": "湘通智链多式联运平台",
+        "mto": "多式联运平台",
         "container_type": req.container_type,
         "route": result.get_route_segments(),
         "total_cost": result.total_cost,

@@ -3,7 +3,7 @@
     <div class="auth-card">
       <div class="auth-logo">
         <el-icon :size="36"><PictureFilled /></el-icon>
-        <span>湘通智链</span>
+        <span>多式联运平台</span>
       </div>
       <p class="auth-subtitle">有色金属多式联运智能决策与调度平台</p>
       <router-view />
