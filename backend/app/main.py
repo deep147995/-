@@ -47,7 +47,7 @@ def create_app() -> FastAPI:
 
     # 注册路由
     from app.routers import auth, nodes, network_admin, dashboard, reference
-    from app.routers import route_query, inquiry, shipment, report, prediction, approval, analytics
+    from app.routers import route_query, inquiry, shipment, report, prediction, approval, analytics, payment
     app.include_router(auth.router, prefix="/api", tags=["用户认证"])
     app.include_router(nodes.router, prefix="/api", tags=["节点查询"])
     app.include_router(network_admin.router, prefix="/api/admin", tags=["网络管理"])
@@ -60,6 +60,7 @@ def create_app() -> FastAPI:
     app.include_router(prediction.router, prefix="/api", tags=["需求预测"])
     app.include_router(approval.router, prefix="/api", tags=["订单审核"])
     app.include_router(analytics.router, prefix="/api", tags=["数据分析"])
+    app.include_router(payment.router, prefix="/api", tags=["支付结算"])
 
     @app.get("/")
     def root():

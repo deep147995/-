@@ -20,7 +20,14 @@
                 <span v-if="shipment.carrier_name"> | 承运方：{{ shipment.carrier_name }}</span>
               </div>
             </div>
-            <div class="banner-actions" v-if="canAct">
+            <div class="banner-actions" v-if="canAct || canPay">
+              <!-- 去支付按钮（托运人） -->
+              <el-button
+                v-if="canPay"
+                type="primary" size="large" @click="goPay"
+              >
+                💳 去支付
+              </el-button>
               <el-button
                 v-if="shipment.status === 'pending'"
                 type="primary" size="large" @click="quickAction('loaded')"
@@ -214,7 +221,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { shipmentApi, nodeApi } from '@/api'
 import { useAuthStore } from '@/stores/auth'
@@ -222,6 +229,7 @@ import ShipmentMap from '@/components/map/ShipmentMap.vue'
 import type { ShipmentItem } from '@/types'
 
 const route = useRoute()
+const router = useRouter()
 const auth = useAuthStore()
 const loading = ref(false)
 const pushing = ref(false)
@@ -241,6 +249,17 @@ const eventForm = reactive({
 const canAct = computed(() => {
   return auth.user?.role === 'carrier' || auth.user?.role === 'admin'
 })
+
+// 托运人可对 pending 状态订单发起支付
+const canPay = computed(() => {
+  return (auth.user?.role === 'shipper' || auth.user?.role === 'admin') &&
+    shipment.value?.status === 'pending'
+})
+
+function goPay() {
+  if (!shipment.value) return
+  router.push(`/payments`)
+}
 
 const hasCargoInfo = computed(() => {
   const info = shipment.value?.cargo_info

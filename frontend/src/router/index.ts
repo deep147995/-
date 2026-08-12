@@ -55,6 +55,9 @@ const routes: RouteRecordRaw[] = [
       // 数据分析中心
       { path: '/analytics', name: 'AnalyticsPage', component: () => import('@/views/analytics/AnalyticsPage.vue'), meta: { title: '数据分析', requiresAuth: true } },
 
+      // 支付结算
+      { path: '/payments', name: 'PaymentPage', component: () => import('@/views/payment/PaymentPage.vue'), meta: { title: '支付结算', requiresAuth: true } },
+
       // 需求预测
       { path: '/predictions', name: 'PredictionPage', component: () => import('@/views/prediction/PredictionPage.vue'), meta: { title: '需求预测', requiresAuth: true } },
 

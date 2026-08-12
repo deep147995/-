@@ -106,6 +106,16 @@ export const analyticsApi = {
   optimization: (params?: any) => client.get('/analytics/optimization', { params }),
 }
 
+// ====== 支付结算 ======
+export const paymentApi = {
+  create: (data: { shipment_id: number; payment_method: string; payment_type: string; installment_count?: number; credit_days?: number }) =>
+    client.post('/payments/create', data),
+  list: (params?: { status?: string }) => client.get('/payments', { params }),
+  detail: (id: number) => client.get(`/payments/${id}`),
+  pay: (id: number, data: { installment_no?: number }) => client.post(`/payments/${id}/pay`, data),
+  methods: () => client.get('/payments/methods'),
+}
+
 // ====== 审核流程 ======
 export const approvalApi = {
   submit: (shipmentId: number) => client.post(`/approvals/submit/${shipmentId}`),

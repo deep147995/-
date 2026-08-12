@@ -47,6 +47,14 @@
           </el-menu-item>
         </template>
 
+        <!-- 支付结算 (托运人) -->
+        <template v-if="isShipper || isAdmin">
+          <el-menu-item index="/payments">
+            <el-icon><Wallet /></el-icon>
+            <span>支付结算</span>
+          </el-menu-item>
+        </template>
+
         <!-- 数据分析 (托运人/管理员) -->
         <template v-if="isShipper || isAdmin">
           <el-menu-item index="/analytics">
