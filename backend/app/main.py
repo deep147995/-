@@ -48,8 +48,14 @@ def create_app() -> FastAPI:
     # 注册路由
     from app.routers import (
         orders, optimization, sensitivity, nodes,
-        waybills, environment, network_admin, dashboard, reference
+        waybills, environment, network_admin, dashboard, reference, auth,
+        nf_orders, nf_optimization, bulk_orders, bulk_optimization,
     )
+    app.include_router(auth.router, prefix="/api", tags=["用户认证"])
+    app.include_router(nf_orders.router, prefix="/api", tags=["有色金属-NF订单"])
+    app.include_router(nf_optimization.router, prefix="/api", tags=["有色金属-NF优化"])
+    app.include_router(bulk_orders.router, prefix="/api", tags=["大宗货物-订单"])
+    app.include_router(bulk_optimization.router, prefix="/api", tags=["大宗货物-优化"])
     app.include_router(orders.router, prefix="/api", tags=["订单管理"])
     app.include_router(optimization.router, prefix="/api", tags=["智能优化"])
     app.include_router(sensitivity.router, prefix="/api", tags=["敏感性分析"])

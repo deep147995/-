@@ -32,6 +32,11 @@ class Settings(BaseSettings):
     cbam_carbon_price_eur: float = 85.0
     eur_to_cny_rate: float = 7.85
 
+    # JWT认证
+    jwt_secret_key: str = "xiangtong-zhilian-jwt-secret-2024-change-in-production"
+    jwt_algorithm: str = "HS256"
+    jwt_expire_minutes: int = 480  # 8小时
+
     class Config:
         env_file = ".env"
         env_file_encoding = "utf-8"

@@ -11,45 +11,44 @@
           <el-icon><DataAnalysis /></el-icon>
           <span>首页看板</span>
         </el-menu-item>
-        <el-menu-item index="/orders">
-          <el-icon><Document /></el-icon>
-          <span>订单管理</span>
-        </el-menu-item>
-        <el-sub-menu index="opt">
+
+        <!-- 大宗换装优化 -->
+        <el-sub-menu index="bulk-group">
           <template #title>
-            <el-icon><Cpu /></el-icon>
-            <span>智能优化中心</span>
+            <el-icon><Box /></el-icon>
+            <span>大宗换装优化</span>
           </template>
-          <el-menu-item index="/optimization">单批次优化</el-menu-item>
-          <el-menu-item index="/decision">方案决策分析</el-menu-item>
+          <el-menu-item index="/bulk/orders">订单管理</el-menu-item>
+          <el-menu-item index="/bulk/optimization">换装优化</el-menu-item>
+          <el-menu-item index="/bulk/results">优化结果</el-menu-item>
         </el-sub-menu>
-        <el-menu-item index="/nodes">
-          <el-icon><Monitor /></el-icon>
-          <span>节点监控</span>
-        </el-menu-item>
-        <el-menu-item index="/emission">
-          <el-icon><Sunny /></el-icon>
-          <span>环保追踪</span>
-        </el-menu-item>
-        <el-menu-item index="/waybills">
-          <el-icon><Tickets /></el-icon>
-          <span>电子运单</span>
-        </el-menu-item>
-        <el-menu-item index="/scheduling">
-          <el-icon><Connection /></el-icon>
-          <span>协同调度</span>
-        </el-menu-item>
-        <el-menu-item index="/visualization">
-          <el-icon><Location /></el-icon>
-          <span>路径可视化</span>
-        </el-menu-item>
-        <el-menu-item index="/settings">
-          <el-icon><Setting /></el-icon>
-          <span>系统设置</span>
-        </el-menu-item>
+
+        <!-- 有色路径优化 -->
+        <el-sub-menu index="nf-group">
+          <template #title>
+            <el-icon><TrendCharts /></el-icon>
+            <span>有色路径优化</span>
+          </template>
+          <el-menu-item index="/nf/orders">订单管理</el-menu-item>
+          <el-menu-item index="/nf/optimization">路径优化</el-menu-item>
+          <el-menu-item index="/nf/results">优化结果</el-menu-item>
+        </el-sub-menu>
+
+        <!-- 公共功能 -->
+        <el-sub-menu index="shared-group">
+          <template #title>
+            <el-icon><Menu /></el-icon>
+            <span>公共功能</span>
+          </template>
+          <el-menu-item index="/nodes">节点监控</el-menu-item>
+          <el-menu-item index="/emission">环保追踪</el-menu-item>
+          <el-menu-item index="/waybills">电子运单</el-menu-item>
+          <el-menu-item index="/visualization">路径可视化</el-menu-item>
+          <el-menu-item index="/settings">系统设置</el-menu-item>
+        </el-sub-menu>
       </el-menu>
       <div class="sidebar-footer">
-        <span>v1.0.0 | 2024</span>
+        <span>v2.0.0 | 2024</span>
       </div>
     </aside>
 
@@ -63,7 +62,27 @@
           </el-breadcrumb>
         </div>
         <div class="top-actions">
-          <el-tag type="warning" size="small" effect="dark">🟢 系统运行中</el-tag>
+          <el-tag type="success" size="small" effect="dark">🟢 系统运行中</el-tag>
+          <el-dropdown v-if="authStore.user" trigger="click">
+            <span class="user-info">
+              <el-icon :size="18"><User /></el-icon>
+              <span>{{ authStore.user.username }}</span>
+              <el-tag size="small" :type="authStore.user.role === 'admin' ? 'warning' : 'info'" effect="dark">
+                {{ authStore.user.role === 'admin' ? '管理员' : '用户' }}
+              </el-tag>
+              <el-icon><ArrowDown /></el-icon>
+            </span>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item disabled>
+                  <span style="color:var(--color-text-muted);">{{ authStore.user.email }}</span>
+                </el-dropdown-item>
+                <el-dropdown-item divided @click="handleLogout">
+                  <el-icon><SwitchButton /></el-icon> 退出登录
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
         </div>
       </header>
       <main class="content">
@@ -80,10 +99,26 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
+import { ElMessageBox } from 'element-plus'
+import { useAuthStore } from '@/stores/auth'
 
 const route = useRoute()
-const activeMenu = computed(() => route.path)
+const authStore = useAuthStore()
+
+const activeMenu = computed(() => {
+  // 对于子菜单中的项，返回具体路径
+  return route.path
+})
 const pageTitle = computed(() => route.meta?.title as string || '')
+
+async function handleLogout() {
+  try {
+    await ElMessageBox.confirm('确定要退出登录吗？', '确认退出', { type: 'warning' })
+  } catch {
+    return
+  }
+  authStore.logout()
+}
 </script>
 
 <style scoped lang="scss">
@@ -142,6 +177,23 @@ const pageTitle = computed(() => route.meta?.title as string || '')
   justify-content: space-between;
   padding: 0 24px;
   flex-shrink: 0;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  .user-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--color-text-light);
+    cursor: pointer;
+    font-size: 14px;
+
+    &:hover { color: var(--color-accent); }
+  }
 }
 
 .content {

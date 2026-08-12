@@ -1,5 +1,22 @@
 /** TypeScript 类型定义 */
 
+// 认证
+export interface User {
+  id: number; username: string; email: string; role: string; created_at?: string
+}
+
+export interface LoginRequest {
+  username: string; password: string
+}
+
+export interface RegisterRequest {
+  email: string; username: string; password: string; confirm_password: string
+}
+
+export interface TokenResponse {
+  access_token: string; token_type: string; user: User
+}
+
 // 网络
 export interface Node {
   id: number; code: string; name: string; city: string

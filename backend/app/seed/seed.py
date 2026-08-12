@@ -5,6 +5,8 @@ from app.models.network import Node, Arc
 from app.models.transport import TransportMode, EmissionFactor
 from app.models.cargo import CargoCategory
 from app.models.monitoring import CapacitySnapshot
+from app.models.user import User
+from app.utils.auth import get_password_hash
 
 # ============================================================
 # 节点数据: 16个关键节点 (对应论文表2-5)
@@ -205,6 +207,19 @@ def run_seed():
             db.add_all(factors)
             db.commit()
             print("  ✅ 碳排放因子已填充")
+
+        # === 默认管理员用户 ===
+        if db.query(User).count() == 0:
+            print("📌 创建默认管理员...")
+            admin = User(
+                username="admin",
+                email="admin@xiangtong.com",
+                hashed_password=get_password_hash("admin123"),
+                role="admin",
+            )
+            db.add(admin)
+            db.commit()
+            print("  ✅ 管理员 admin/admin123 已创建")
 
         # === 运力快照 (模拟数据) ===
         if db.query(CapacitySnapshot).count() == 0:

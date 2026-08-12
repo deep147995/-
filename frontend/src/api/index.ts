@@ -2,6 +2,13 @@
 import client from './client'
 export { client }
 
+// 认证
+export const authApi = {
+  login: (data: any) => client.post('/auth/login', data),
+  register: (data: any) => client.post('/auth/register', data),
+  me: () => client.get('/auth/me'),
+}
+
 // 订单
 export const orderApi = {
   list: (params?: any) => client.get('/orders', { params }),
@@ -76,4 +83,42 @@ export const adminApi = {
   listArcs: () => client.get('/admin/arcs'),
   createArc: (data: any) => client.post('/admin/arcs', data),
   cargoCategories: () => client.get('/admin/cargo-categories'),
+}
+
+// 有色路径优化 (NF)
+export const nfOrderApi = {
+  list: (params?: any) => client.get('/nf/orders', { params }),
+  create: (data: any) => client.post('/nf/orders', data),
+  get: (id: number) => client.get(`/nf/orders/${id}`),
+  update: (id: number, data: any) => client.put(`/nf/orders/${id}`, data),
+  delete: (id: number) => client.delete(`/nf/orders/${id}`),
+  pool: () => client.get('/nf/orders/pool'),
+}
+
+export const nfOptimApi = {
+  single: (data: any) => client.post('/nf/optimization/single', data),
+  compare: (data: any) => client.post('/nf/optimization/compare', data),
+  joint: (data: any) => client.post('/nf/optimization/joint', data),
+  taskStatus: (taskId: string) => client.get(`/nf/optimization/tasks/${taskId}`),
+  results: (orderId: number) => client.get(`/nf/optimization/results/${orderId}`),
+  convergence: (resultId: number) => client.get(`/nf/optimization/convergence/${resultId}`),
+  pareto: (orderId: number) => client.get(`/nf/optimization/pareto/${orderId}`),
+}
+
+// 大宗换装优化 (Bulk)
+export const bulkOrderApi = {
+  list: (params?: any) => client.get('/bulk/orders', { params }),
+  create: (data: any) => client.post('/bulk/orders', data),
+  get: (id: number) => client.get(`/bulk/orders/${id}`),
+  update: (id: number, data: any) => client.put(`/bulk/orders/${id}`, data),
+  delete: (id: number) => client.delete(`/bulk/orders/${id}`),
+  pool: () => client.get('/bulk/orders/pool'),
+}
+
+export const bulkOptimApi = {
+  single: (data: any) => client.post('/bulk/optimization/single', data),
+  compare: (data: any) => client.post('/bulk/optimization/compare', data),
+  taskStatus: (taskId: string) => client.get(`/bulk/optimization/tasks/${taskId}`),
+  results: (orderId: number) => client.get(`/bulk/optimization/results/${orderId}`),
+  convergence: (resultId: number) => client.get(`/bulk/optimization/convergence/${resultId}`),
 }

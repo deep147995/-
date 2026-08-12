@@ -1,0 +1,1 @@
+import{_ as r,o,c as s,a as t}from"./index-DqSJAixR.js";const a={},c={class:"card-panel"};function n(l,e){return o(),s("div",c,[...e[0]||(e[0]=[t("h2",{class:"card-title"},"📋 有色订单管理",-1),t("p",{style:{color:"var(--color-text-muted)"}},"有色金属路径优化 — 订单管理页面（完善中...）",-1)])])}const _=r(a,[["render",n]]);export{_ as default};

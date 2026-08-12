@@ -1,0 +1,1 @@
+import{_ as o,o as a,c as s,a as t}from"./index-DqSJAixR.js";const c={},r={class:"card-panel"};function n(l,e){return a(),s("div",r,[...e[0]||(e[0]=[t("h2",{class:"card-title"},"⚙️ 换装优化",-1),t("p",{style:{color:"var(--color-text-muted)"}},"大宗货物换装枢纽优化 — GA引擎运行中（完善中...）",-1)])])}const i=o(c,[["render",n]]);export{i as default};

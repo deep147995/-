@@ -5,3 +5,5 @@ from app.models.cargo import CargoCategory
 from app.models.order import Order, OptimizationResult
 from app.models.waybill import Waybill
 from app.models.monitoring import CapacitySnapshot, SensitivityAnalysis
+from app.models.user import User
+from app.models.bulk import BulkOrder, BulkResult

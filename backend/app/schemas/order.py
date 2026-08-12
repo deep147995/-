@@ -1,6 +1,6 @@
 """订单相关 Pydantic Schemas"""
-from pydantic import BaseModel, Field
-from typing import Optional
+from pydantic import BaseModel, Field, field_validator, model_validator
+from typing import Optional, Any
 from datetime import datetime
 
 
@@ -30,20 +30,32 @@ class OrderResponse(BaseModel):
     id: int
     order_no: str
     cargo_name: str
-    cargo_category_id: Optional[int]
-    cargo_category_name: Optional[str]
+    cargo_category_id: Optional[int] = None
+    cargo_category_name: Optional[str] = None
     weight_ton: float
-    volume_teu: float
+    volume_teu: float = 0
     value_per_ton: float
     origin_node_id: int
-    origin_name: Optional[str]
+    origin_name: Optional[str] = None
     destination_node_id: int
-    destination_name: Optional[str]
-    time_window_h: float
-    is_urgent: bool
-    status: str
-    created_at: Optional[str]
-    updated_at: Optional[str]
+    destination_name: Optional[str] = None
+    time_window_h: float = 72
+    is_urgent: bool = False
+    status: str = "pending"
+    created_at: Optional[Any] = None
+    updated_at: Optional[Any] = None
 
     class Config:
         from_attributes = True
+
+    @model_validator(mode="before")
+    @classmethod
+    def populate_names(cls, data: Any) -> Any:
+        """从关联对象自动填充名称字段"""
+        if hasattr(data, "cargo_category") and data.cargo_category:
+            object.__setattr__(data, "cargo_category_name", data.cargo_category.name)
+        if hasattr(data, "origin_node") and data.origin_node:
+            object.__setattr__(data, "origin_name", data.origin_node.name)
+        if hasattr(data, "destination_node") and data.destination_node:
+            object.__setattr__(data, "destination_name", data.destination_node.name)
+        return data

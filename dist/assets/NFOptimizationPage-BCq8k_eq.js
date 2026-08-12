@@ -1,0 +1,1 @@
+import{_ as o,o as a,c as s,a as t}from"./index-DqSJAixR.js";const c={},r={class:"card-panel"};function n(l,e){return a(),s("div",r,[...e[0]||(e[0]=[t("h2",{class:"card-title"},"🧬 路径优化",-1),t("p",{style:{color:"var(--color-text-muted)"}},"有色金属路径GA优化 — 5标签页面（完善中...）",-1)])])}const i=o(c,[["render",n]]);export{i as default};

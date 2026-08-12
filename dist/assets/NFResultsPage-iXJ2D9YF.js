@@ -1,0 +1,1 @@
+import{_ as s,o,c as a,a as t}from"./index-DqSJAixR.js";const c={},r={class:"card-panel"};function l(n,e){return o(),a("div",r,[...e[0]||(e[0]=[t("h2",{class:"card-title"},"📊 优化结果",-1),t("p",{style:{color:"var(--color-text-muted)"}},"有色路径优化结果列表（完善中...）",-1)])])}const _=s(c,[["render",l]]);export{_ as default};
