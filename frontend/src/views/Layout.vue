@@ -47,6 +47,37 @@
           </el-menu-item>
         </template>
 
+        <!-- 数据分析 (托运人/管理员) -->
+        <template v-if="isShipper || isAdmin">
+          <el-menu-item index="/analytics">
+            <el-icon><DataAnalysis /></el-icon>
+            <span>数据分析</span>
+          </el-menu-item>
+        </template>
+
+        <!-- 需求预测 -->
+        <el-menu-item index="/predictions">
+          <el-icon><TrendCharts /></el-icon>
+          <span>需求预测</span>
+        </el-menu-item>
+
+        <!-- 报告导出 (托运人/管理员) -->
+        <template v-if="isShipper || isAdmin">
+          <el-menu-item index="/reports">
+            <el-icon><DocumentCopy /></el-icon>
+            <span>报告导出</span>
+          </el-menu-item>
+        </template>
+
+        <!-- 订单审核 (管理员) -->
+        <template v-if="isAdmin">
+          <el-menu-item index="/approvals">
+            <el-icon><Checked /></el-icon>
+            <span>订单审核</span>
+            <el-badge v-if="pendingApprovalCount > 0" :value="pendingApprovalCount" class="menu-badge" />
+          </el-menu-item>
+        </template>
+
         <!-- 知识库 -->
         <el-sub-menu index="knowledge">
           <template #title>
@@ -115,10 +146,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessageBox } from 'element-plus'
 import { useAuthStore } from '@/stores/auth'
+import { approvalApi } from '@/api'
 
 const route = useRoute()
 const authStore = useAuthStore()
@@ -131,6 +163,7 @@ const isAdmin = computed(() => authStore.user?.role === 'admin')
 
 const activeMenu = computed(() => route.path)
 const pageTitle = computed(() => route.meta?.title as string || '')
+const pendingApprovalCount = ref(0)
 
 const roleTagType = computed(() => {
   const m: Record<string, string> = { admin: 'danger', shipper: 'primary', carrier: 'success', receiver: 'warning' }
@@ -139,6 +172,15 @@ const roleTagType = computed(() => {
 const roleLabel = computed(() => {
   const m: Record<string, string> = { admin: '管理员', shipper: '托运人', carrier: '承运人', receiver: '收货人' }
   return m[authStore.user?.role || ''] || '用户'
+})
+
+onMounted(async () => {
+  if (authStore.isAuthenticated) {
+    try {
+      const res: any = await approvalApi.pendingCount()
+      pendingApprovalCount.value = res?.pending_count || 0
+    } catch { /* ignore */ }
+  }
 })
 
 async function handleLogout() {

@@ -21,7 +21,13 @@ client.interceptors.request.use(
 
 // 响应拦截器
 client.interceptors.response.use(
-  (response) => response.data,
+  (response) => {
+    // blob 响应（文件下载）返回完整 response
+    if (response.config.responseType === 'blob') {
+      return response
+    }
+    return response.data
+  },
   (error) => {
     // 401 清除 token 并跳转到登录页
     if (error.response?.status === 401) {

@@ -18,6 +18,7 @@
     <el-tabs v-model="activeTab" @tab-change="fetchList">
       <el-tab-pane label="全部订单" name="" />
       <el-tab-pane label="⏳ 待发运" name="pending" />
+      <el-tab-pane label="🔍 审核中" name="pending_review" />
       <el-tab-pane label="🚚 运输中" name="in_transit" />
       <el-tab-pane label="✅ 已送达" name="delivered" />
     </el-tabs>
@@ -41,6 +42,9 @@
         <template #default="{ row }">
           <el-tag :type="statusType(row.status)" size="small" effect="light">
             {{ statusLabel(row.status) }}
+          </el-tag>
+          <el-tag v-if="row.need_approval && row.status === 'pending_review'" type="warning" size="small" effect="dark" style="margin-left:4px;">
+            待审
           </el-tag>
         </template>
       </el-table-column>
@@ -263,14 +267,16 @@ function getRouteSummary(row: ShipmentItem): string {
 
 function statusType(s: string) {
   const m: Record<string, string> = {
-    pending: 'info', in_transit: 'warning', delivered: 'success', completed: 'success',
+    pending: 'info', pending_review: 'warning', review_rejected: 'danger',
+    in_transit: '', delivered: 'success', completed: 'success', cancelled: 'info',
   }
   return m[s] || 'info'
 }
 
 function statusLabel(s: string) {
   const m: Record<string, string> = {
-    pending: '待发运', in_transit: '运输中', delivered: '已送达', completed: '已完成',
+    pending: '待发运', pending_review: '审核中', review_rejected: '审核驳回',
+    in_transit: '运输中', delivered: '已送达', completed: '已完成', cancelled: '已取消',
   }
   return m[s] || s
 }

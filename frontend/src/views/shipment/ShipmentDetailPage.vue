@@ -270,6 +270,8 @@ const progressActive = computed(() => {
 const statusBannerTitle = computed(() => {
   const m: Record<string, string> = {
     pending: '订单待发运',
+    pending_review: '订单审核中',
+    review_rejected: '订单审核驳回',
     in_transit: '货物运输中',
     delivered: '已送达',
     completed: '运输完成',
@@ -357,14 +359,16 @@ async function pushEvent() {
 
 function statusType(s: string) {
   const m: Record<string, string> = {
-    pending: 'info', in_transit: 'warning', delivered: 'success', completed: 'success',
+    pending: 'info', pending_review: 'warning', review_rejected: 'danger',
+    in_transit: '', delivered: 'success', completed: 'success', cancelled: 'info',
   }
   return m[s] || 'info'
 }
 
 function statusLabel(s: string) {
   const m: Record<string, string> = {
-    pending: '待发运', in_transit: '运输中', delivered: '已送达', completed: '已完成',
+    pending: '待发运', pending_review: '审核中', review_rejected: '审核驳回',
+    in_transit: '运输中', delivered: '已送达', completed: '已完成', cancelled: '已取消',
   }
   return m[s] || s
 }
@@ -418,8 +422,14 @@ function formatDate(d: string) {
   &.banner-pending {
     background: linear-gradient(135deg, #5F6368, #80868B);
   }
-  &.banner-in_transit {
+  &.banner-pending_review {
     background: linear-gradient(135deg, #F4B400, #F9A825);
+  }
+  &.banner-review_rejected {
+    background: linear-gradient(135deg, #DB4437, #EA4335);
+  }
+  &.banner-in_transit {
+    background: linear-gradient(135deg, #1A73E8, #4285F4);
   }
   &.banner-delivered, &.banner-completed {
     background: linear-gradient(135deg, #0F9D58, #34A853);

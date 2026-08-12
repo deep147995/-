@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 from app.database import get_db
 from app.models.user import User
 from app.models.inquiry import Inquiry, Quotation, Shipment
+from app.models.approval import ApprovalRecord, ApprovalStep
 from app.schemas.inquiry import (
     InquiryCreate, InquiryResponse, QuotationCreate, QuotationResponse,
     ShipmentCreate,
@@ -154,13 +155,51 @@ def accept_quotation(
         status="pending",
     )
     db.add(shipment)
+    db.flush()  # 先获取 shipment.id
+
+    # 大额订单（≥¥50,000）触发多级审核
+    APPROVAL_THRESHOLD = 50000
+    if quotation.total_price >= APPROVAL_THRESHOLD:
+        shipment.status = "pending_review"
+        shipment.need_approval = True
+
+        approval = ApprovalRecord(
+            target_type="shipment",
+            target_id=shipment.id,
+            target_no=shipment.shipment_no,
+            submitter_id=inquiry.shipper_id,
+            total_cost=quotation.total_price,
+            current_level=1,
+            total_levels=2,
+            status="pending",
+        )
+        db.add(approval)
+        db.flush()
+
+        # 创建2级审核步骤
+        for lv, label in [(1, "一级审核"), (2, "二级审核（终审）")]:
+            step = ApprovalStep(
+                approval_id=approval.id,
+                level=lv,
+                level_label=label,
+            )
+            db.add(step)
+
     db.commit()
     db.refresh(shipment)
 
-    return {
+    result = {
         "message": "报价已接受，运输订单已生成",
         "shipment": shipment.to_dict(),
     }
+
+    # 如果触发了审核，附加提示
+    if shipment.need_approval:
+        result["message"] = "报价已接受，订单金额较大，已自动提交多级审核，请等待管理员审批"
+        result["approval_required"] = True
+        result["approval_id"] = approval.id
+
+    return result
 
 
 @router.post("/inquiries/{inquiry_id}/cancel-accept", response_model=dict, summary="取消已接受的报价（托运人回退）")

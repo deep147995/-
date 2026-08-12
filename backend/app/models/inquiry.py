@@ -104,7 +104,8 @@ class Shipment(Base):
     route_info = Column(Text, default="{}")       # JSON: 路径信息
     cargo_info = Column(Text, default="{}")       # JSON: 货物信息
     total_cost = Column(Float, default=0)
-    status = Column(String(20), default="pending")  # pending / in_transit / delivered / completed
+    status = Column(String(20), default="pending")  # pending/pending_review/review_rejected/in_transit/delivered/completed/cancelled
+    need_approval = Column(Boolean, default=False)   # 是否需要多级审核（大额订单）
     created_at = Column(DateTime, default=datetime.now)
     updated_at = Column(DateTime, default=datetime.now, onupdate=datetime.now)
 
@@ -139,6 +140,7 @@ class Shipment(Base):
             "cargo_info": self.get_cargo_info(),
             "total_cost": self.total_cost,
             "status": self.status,
+            "need_approval": self.need_approval,
             "events": [e.to_dict() for e in self.events] if self.events else [],
             "created_at": self.created_at.isoformat() if self.created_at else None,
             "updated_at": self.updated_at.isoformat() if self.updated_at else None,

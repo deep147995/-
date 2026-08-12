@@ -106,6 +106,7 @@ export interface ShipmentItem {
   carrier_id?: number; carrier_name?: string
   route_info: any; cargo_info: any
   total_cost: number; status: string
+  need_approval?: boolean
   events: ShipmentEvent[]
   created_at?: string; updated_at?: string
 }

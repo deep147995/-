@@ -82,3 +82,36 @@ export const adminApi = {
   createArc: (data: any) => client.post('/admin/arcs', data),
   cargoCategories: () => client.get('/admin/cargo-categories'),
 }
+
+// ====== 报告导出 ======
+export const reportApi = {
+  previewOrders: (params?: any) => client.get('/reports/preview', { params }),
+  exportOrders: (params?: any) => client.get('/reports/orders', { params, responseType: 'blob' }),
+  exportSummary: (params?: any) => client.get('/reports/summary', { params, responseType: 'blob' }),
+}
+
+// ====== 需求预测 ======
+export const predictionApi = {
+  demand: () => client.get('/predictions/demand'),
+  trends: () => client.get('/predictions/trends'),
+  refresh: () => client.post('/predictions/refresh'),
+}
+
+// ====== 数据分析 ======
+export const analyticsApi = {
+  overview: (params?: any) => client.get('/analytics/overview', { params }),
+  carriers: (params?: any) => client.get('/analytics/carriers', { params }),
+  routes: (params?: any) => client.get('/analytics/routes', { params }),
+  trends: (params?: any) => client.get('/analytics/trends', { params }),
+  optimization: (params?: any) => client.get('/analytics/optimization', { params }),
+}
+
+// ====== 审核流程 ======
+export const approvalApi = {
+  submit: (shipmentId: number) => client.post(`/approvals/submit/${shipmentId}`),
+  list: (params?: { status?: string }) => client.get('/approvals', { params }),
+  detail: (id: number) => client.get(`/approvals/${id}`),
+  review: (id: number, data: { action: string; comment?: string }) =>
+    client.post(`/approvals/${id}/review`, data),
+  pendingCount: () => client.get('/approvals/pending-count'),
+}
