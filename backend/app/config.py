@@ -11,8 +11,9 @@ class Settings(BaseSettings):
     # 数据库 (开发用SQLite，Docker部署用MySQL: mysql+pymysql://root:root123@mysql:3306/logistics_db)
     database_url: str = "sqlite:///./nonferrous_logistics.db"
 
-    # CORS
-    cors_origins: str = "http://localhost:5173,http://localhost:3000,http://localhost:8080"
+    # CORS — 开发环境用 localhost，生产部署到公网时设为 * 或具体域名
+    # 设为 * 表示允许所有来源（竞赛演示用最简单配置）
+    cors_origins: str = "*"
 
     # JWT认证
     jwt_secret_key: str = "xiangtong-zhilian-jwt-secret-2024-change-in-production"
